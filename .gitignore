@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+.DS_Store
+.env
+*.env
+*.log
+*.bak
+*.swp
+*.swo
+.idea/
+.vscode/
+# Jupyter and notebook checkpoints
+.ipynb_checkpoints/
+# OS files
+Thumbs.db
