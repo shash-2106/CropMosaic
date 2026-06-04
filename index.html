@@ -3,424 +3,241 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crop Recommendation System</title>
+    <title>Urban BioSynch - Crop Portfolio Engine</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
             padding: 20px;
         }
-
         .container {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            max-width: 600px;
-            width: 100%;
-            padding: 40px;
-        }
-
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 2em;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 0.9em;
-        }
-
-        .form-group {
-            margin-bottom: 25px;
-        }
-
-        .form-group label {
-            display: block;
-            color: #333;
-            font-weight: 600;
-            margin-bottom: 8px;
-            font-size: 0.95em;
-        }
-
-        .input-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .form-group input {
-            flex: 1;
-            padding: 10px 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 5px;
-            font-size: 1em;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-
-        .value-display {
-            min-width: 50px;
-            text-align: right;
-            color: #667eea;
-            font-weight: 600;
-            padding: 8px 12px;
-            background: #f5f5f5;
-            border-radius: 4px;
-        }
-
-        .range-info {
-            font-size: 0.8em;
-            color: #999;
-            margin-top: 4px;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 30px;
-        }
-
-        button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 5px;
-            font-size: 1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .predict-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .predict-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .predict-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .reset-btn {
-            background: #f0f0f0;
-            color: #333;
-        }
-
-        .reset-btn:hover {
-            background: #e0e0e0;
-        }
-
-        .result {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f9f9f9;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 25px;
             border-radius: 8px;
-            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-size: 0.9em;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        button:hover {
+            background-color: #219653;
+        }
+        .results-section {
+            margin-top: 30px;
             display: none;
         }
-
-        .result.show {
-            display: block;
-            animation: slideIn 0.3s ease-in;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .result h2 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1.2em;
-        }
-
-        .crop-result {
-            font-size: 1.8em;
-            color: #667eea;
+        .candidates-tag {
+            background-color: #e8f8f5;
+            color: #117a65;
+            padding: 10px;
+            border-radius: 4px;
             font-weight: bold;
-            margin: 15px 0;
+            margin-bottom: 20px;
         }
-
-        .confidence {
-            color: #666;
+        .portfolio-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            background: #fafbfc;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #2980b9;
+            border-bottom: 1px solid #d6dbdf;
+            padding-bottom: 8px;
+        }
+        .metrics {
+            margin-bottom: 15px;
             font-size: 0.95em;
         }
-
-        .error {
-            background: #fee;
-            border-left-color: #e55;
-            color: #c33;
+        .metrics div {
+            margin-bottom: 4px;
         }
-
-        .success {
-            background: #efe;
-            border-left-color: #5e5;
-            color: #3a3;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            color: #667eea;
-            font-weight: 600;
-        }
-
-        .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .info-box {
-            background: #f0f4ff;
-            border: 1px solid #d0d9ff;
-            border-radius: 5px;
-            padding: 12px;
-            margin-bottom: 20px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 0.9em;
-            color: #555;
         }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 25px;
-            }
-
-            h1 {
-                font-size: 1.5em;
-            }
-
-            .buttons {
-                flex-direction: column;
-            }
+        th, td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eaeded;
+        }
+        th {
+            background-color: #ebf5fb;
+            color: #2c3e50;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🌾 Crop Recommendation System</h1>
-        <p class="subtitle">Predict the best crop for your soil and weather conditions</p>
 
-        <div class="info-box">
-            <strong>💡 How to use:</strong> Enter your soil nutrients (N, P, K), temperature, humidity, pH, and rainfall to get a crop recommendation.
+<div class="container">
+    <h1>Urban BioSynch: Multi-Objective Portfolio Allocation</h1>
+    <p>Phase 2 Optimization Layer — Powered by NSGA-II Evolutionary Computation</p>
+    
+    <div class="grid-inputs">
+        <div class="form-group">
+            <label>Nitrogen (N)</label>
+            <input type="number" id="input_N" value="45" step="any">
         </div>
-
-        <form id="predictionForm">
-            <div class="form-group">
-                <label for="N">Nitrogen (N) Content</label>
-                <div class="input-container">
-                    <input type="range" id="N" name="N" min="0" max="150" value="50" step="1">
-                    <span class="value-display" id="N-display">50</span>
-                </div>
-                <div class="range-info" id="N-info">Range: 0 - 150</div>
-            </div>
-
-            <div class="form-group">
-                <label for="P">Phosphorus (P) Content</label>
-                <div class="input-container">
-                    <input type="range" id="P" name="P" min="0" max="150" value="50" step="1">
-                    <span class="value-display" id="P-display">50</span>
-                </div>
-                <div class="range-info" id="P-info">Range: 0 - 150</div>
-            </div>
-
-            <div class="form-group">
-                <label for="K">Potassium (K) Content</label>
-                <div class="input-container">
-                    <input type="range" id="K" name="K" min="0" max="250" value="50" step="1">
-                    <span class="value-display" id="K-display">50</span>
-                </div>
-                <div class="range-info" id="K-info">Range: 0 - 250</div>
-            </div>
-
-            <div class="form-group">
-                <label for="temperature">Temperature (°C)</label>
-                <div class="input-container">
-                    <input type="range" id="temperature" name="temperature" min="5" max="45" value="25" step="0.1">
-                    <span class="value-display" id="temperature-display">25.0</span>
-                </div>
-                <div class="range-info" id="temperature-info">Range: 5 - 45°C</div>
-            </div>
-
-            <div class="form-group">
-                <label for="humidity">Humidity (%)</label>
-                <div class="input-container">
-                    <input type="range" id="humidity" name="humidity" min="0" max="100" value="50" step="1">
-                    <span class="value-display" id="humidity-display">50</span>
-                </div>
-                <div class="range-info" id="humidity-info">Range: 0 - 100%</div>
-            </div>
-
-            <div class="form-group">
-                <label for="ph">pH Level</label>
-                <div class="input-container">
-                    <input type="range" id="ph" name="ph" min="3" max="10" value="6.5" step="0.1">
-                    <span class="value-display" id="ph-display">6.5</span>
-                </div>
-                <div class="range-info" id="ph-info">Range: 3 - 10</div>
-            </div>
-
-            <div class="form-group">
-                <label for="rainfall">Rainfall (mm)</label>
-                <div class="input-container">
-                    <input type="range" id="rainfall" name="rainfall" min="0" max="300" value="100" step="1">
-                    <span class="value-display" id="rainfall-display">100</span>
-                </div>
-                <div class="range-info" id="rainfall-info">Range: 0 - 300mm</div>
-            </div>
-
-            <div class="buttons">
-                <button type="button" class="predict-btn" onclick="predictCrop()">🎯 Predict Crop</button>
-                <button type="reset" class="reset-btn" onclick="resetForm()">↻ Reset</button>
-            </div>
-        </form>
-
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p>Analyzing conditions...</p>
+        <div class="form-group">
+            <label>Phosphorus (P)</label>
+            <input type="number" id="input_P" value="40" step="any">
         </div>
-
-        <div class="result" id="result">
-            <h2>Prediction Result</h2>
-            <div class="crop-result" id="resultCrop"></div>
-            <p class="confidence" id="resultConfidence"></p>
+        <div class="form-group">
+            <label>Potassium (K)</label>
+            <input type="number" id="input_K" value="35" step="any">
+        </div>
+        <div class="form-group">
+            <label>Temperature (°C)</label>
+            <input type="number" id="input_temp" value="26.5" step="any">
+        </div>
+        <div class="form-group">
+            <label>Humidity (%)</label>
+            <input type="number" id="input_hum" value="70" step="any">
+        </div>
+        <div class="form-group">
+            <label>Soil pH</label>
+            <input type="number" id="input_ph" value="6.5" step="any">
+        </div>
+        <div class="form-group">
+            <label>Rainfall (mm)</label>
+            <input type="number" id="input_rain" value="110" step="any">
         </div>
     </div>
 
-    <script>
-        // Update display values for sliders
-        const sliders = ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'];
-        sliders.forEach(slider => {
-            const element = document.getElementById(slider);
-            element.addEventListener('input', function() {
-                const display = document.getElementById(slider + '-display');
-                const value = parseFloat(this.value);
-                display.textContent = value % 1 === 0 ? value : value.toFixed(1);
-            });
+    <button onclick="runPortfolioOptimization()">Run Optimization Search</button>
+
+    <div class="results-section" id="resultsBlock">
+        <h2>Optimal Evolutionary Strategies</h2>
+        <div class="candidates-tag" id="candidatesList"></div>
+        
+        <div class="portfolio-cards" id="cardsContainer"></div>
+    </div>
+</div>
+
+<script>
+async function runPortfolioOptimization() {
+    const payload = {
+        N: document.getElementById('input_N').value,
+        P: document.getElementById('input_P').value,
+        K: document.getElementById('input_K').value,
+        temperature: document.getElementById('input_temp').value,
+        humidity: document.getElementById('input_hum').value,
+        ph: document.getElementById('input_ph').value,
+        rainfall: document.getElementById('input_rain').value
+    };
+
+    try {
+        const response = await fetch('/api/optimize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
         });
-
-        // Load sample ranges from API
-        async function loadSampleRanges() {
-            try {
-                const response = await fetch('/api/samples');
-                const data = await response.json();
-                
-                // Update ranges based on actual data
-                sliders.forEach(slider => {
-                    const sample = data[slider];
-                    const element = document.getElementById(slider);
-                    const info = document.getElementById(slider + '-info');
-                    
-                    element.min = sample.min;
-                    element.max = sample.max;
-                    element.value = sample.mean;
-                    
-                    const display = document.getElementById(slider + '-display');
-                    display.textContent = sample.mean % 1 === 0 ? sample.mean : sample.mean.toFixed(1);
-                    
-                    info.textContent = `Range: ${sample.min.toFixed(1)} - ${sample.max.toFixed(1)}`;
-                });
-            } catch (error) {
-                console.log('Could not load ranges from API');
-            }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            alert("Optimization Error: " + data.error);
+            return;
         }
 
-        async function predictCrop() {
-            const loading = document.getElementById('loading');
-            const result = document.getElementById('result');
-            
-            const formData = {
-                N: parseFloat(document.getElementById('N').value),
-                P: parseFloat(document.getElementById('P').value),
-                K: parseFloat(document.getElementById('K').value),
-                temperature: parseFloat(document.getElementById('temperature').value),
-                humidity: parseFloat(document.getElementById('humidity').value),
-                ph: parseFloat(document.getElementById('ph').value),
-                rainfall: parseFloat(document.getElementById('rainfall').value)
-            };
+        // Render Candidate Crops List
+        document.getElementById('candidatesList').innerText = 
+            "Viable Candidate Crops Isolated for Cluster: " + data.viable_candidates.join(', ');
 
-            loading.style.display = 'block';
-            result.classList.remove('show', 'success', 'error');
+        const cardsContainer = document.getElementById('cardsContainer');
+        cardsContainer.innerHTML = ''; // Clear prior traces
 
-            try {
-                const response = await fetch('/api/predict', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
-                });
+        // Build tables dynamically for each frontier strategy profile
+        for (const [strategyName, details] of Object.entries(data.portfolios)) {
+            let tableRows = '';
+            details.allocations.forEach(row => {
+                tableRows += `
+                    <tr>
+                        <td><strong>${row.crop}</strong></td>
+                        <td>${row.percentage}%</td>
+                        <td>${row.hectares} ha</td>
+                    </tr>
+                `;
+            });
 
-                const data = await response.json();
-
-                loading.style.display = 'none';
-
-                if (response.ok) {
-                    document.getElementById('resultCrop').textContent = data.predicted_crop.toUpperCase();
-                    document.getElementById('resultConfidence').textContent = 
-                        `Confidence: ${data.confidence}%`;
-                    result.classList.add('show', 'success');
-                } else {
-                    document.getElementById('result').innerHTML = 
-                        `<h2>Error</h2><p>${data.error}</p>`;
-                    result.classList.add('show', 'error');
-                }
-            } catch (error) {
-                loading.style.display = 'none';
-                document.getElementById('result').innerHTML = 
-                    `<h2>Error</h2><p>Could not connect to server: ${error.message}</p>`;
-                result.classList.add('show', 'error');
-            }
+            const cardHtml = `
+                <div class="card">
+                    <h3>${strategyName}</h3>
+                    <div class="metrics">
+                        <div><strong>Projected Net Profit:</strong> INR ${details.profit.toLocaleString()}</div>
+                        <div><strong>Water Footprint:</strong> ${details.water.toLocaleString()} m³</div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Allocation</th>
+                                <th>Area</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            cardsContainer.innerHTML += cardHtml;
         }
 
-        function resetForm() {
-            document.getElementById('predictionForm').reset();
-            document.getElementById('result').classList.remove('show');
-            loadSampleRanges();
-        }
+        document.getElementById('resultsBlock').style.display = 'block';
 
-        // Load ranges on page load
-        window.addEventListener('load', loadSampleRanges);
-    </script>
+    } catch (err) {
+        alert("Failed to connect to backend engine: " + err.message);
+    }
+}
+</script>
 </body>
 </html>
