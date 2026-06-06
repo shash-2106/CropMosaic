@@ -4,21 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urban BioSynch - Crop Portfolio Engine</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body {
+       body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
+            /* Keeps the faded crop field background */
+            background-image: linear-gradient(rgba(244, 247, 246, 0.10), rgba(244, 247, 246, 0.18)), 
+                              url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2832&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; 
             color: #333;
             margin: 0;
-            padding: 20px;
+            padding: 40px 20px;
+            min-height: 100vh;
         }
+
         .container {
             max-width: 1100px;
             margin: 0 auto;
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            /* Crisp, 95% solid white background - NO BLUR */
+            background: rgba(255, 255, 255, 0.95); 
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+            border: 1px solid #eaeaea;
         }
         h1 {
             color: #2c3e50;
@@ -113,6 +124,34 @@
             background-color: #ebf5fb;
             color: #2c3e50;
         }
+        .preset-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.8);
+            color: #2c3e50;
+            border: 1px solid #bdc3c7;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .preset-btn:hover {
+            background: #e8f8f5;
+            border-color: #1abc9c;
+            color: #16a085;
+        }
+        .chart-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+            margin: 15px 0;
+        }
     </style>
 </head>
 <body>
@@ -120,7 +159,11 @@
 <div class="container">
     <h1>Urban BioSynch: Multi-Objective Portfolio Allocation</h1>
     <p>Phase 2 Optimization Layer — Powered by NSGA-II Evolutionary Computation</p>
-    
+    <div class="preset-row">
+        <button class="preset-btn" onclick="loadPreset('arid')">🌵 Arid (Hot, Low Rain)</button>
+        <button class="preset-btn" onclick="loadPreset('tropical')">🌴 Tropical (Humid, High Rain)</button>
+        <button class="preset-btn" onclick="loadPreset('temperate')">🌲 Temperate (Mild, Balanced)</button>
+    </div>
     <div class="grid-inputs">
         <div class="form-group">
             <label>Nitrogen (N)</label>
@@ -150,6 +193,18 @@
             <label>Rainfall (mm)</label>
             <input type="number" id="input_rain" value="110" step="any">
         </div>
+        <div class="form-group">
+            <label>Farm Area (ha)</label>
+            <input type="number" id="input_farm_area" value="10" step="any">
+        </div>
+        <div class="form-group">
+            <label>Available Water (m³)</label>
+            <input type="number" id="input_water" value="75000" step="any">
+        </div>
+        <div class="form-group">
+            <label>Available Budget (₹)</label>
+            <input type="number" id="input_budget" value="500000" step="any">
+        </div>
     </div>
 
     <button onclick="runPortfolioOptimization()">Run Optimization Search</button>
@@ -163,7 +218,40 @@
 </div>
 
 <script>
+// Keep track of charts so we can destroy old ones when running a new search
+let activeCharts = [];
+
+// 1. QUICK-TEST PRESET LOGIC
+function loadPreset(type) {
+    const presets = {
+        'arid': { N: 20, P: 30, K: 20, temp: 35, hum: 30, ph: 7.5, rain: 40 },
+        'tropical': { N: 80, P: 60, K: 50, temp: 28, hum: 85, ph: 6.0, rain: 220 },
+        'temperate': { N: 50, P: 50, K: 40, temp: 22, hum: 60, ph: 6.5, rain: 120 }
+    };
+    const p = presets[type];
+    document.getElementById('input_N').value = p.N;
+    document.getElementById('input_P').value = p.P;
+    document.getElementById('input_K').value = p.K;
+    document.getElementById('input_temp').value = p.temp;
+    document.getElementById('input_hum').value = p.hum;
+    document.getElementById('input_ph').value = p.ph;
+    document.getElementById('input_rain').value = p.rain;
+}
+
 async function runPortfolioOptimization() {
+    const btn = document.querySelector('button');
+    btn.innerText = "Running Evolutionary Optimization... ⏳";
+    btn.disabled = true;
+    btn.style.opacity = "0.7";
+
+    // Clear old charts to prevent glitching
+    activeCharts.forEach(chart => chart.destroy());
+    activeCharts = [];
+
+    document.getElementById('cardsContainer').innerHTML = '';
+    document.getElementById('candidatesList').innerText = "Analyzing environmental boundaries...";
+    document.getElementById('resultsBlock').style.display = 'block';
+
     const payload = {
         N: document.getElementById('input_N').value,
         P: document.getElementById('input_P').value,
@@ -171,7 +259,10 @@ async function runPortfolioOptimization() {
         temperature: document.getElementById('input_temp').value,
         humidity: document.getElementById('input_hum').value,
         ph: document.getElementById('input_ph').value,
-        rainfall: document.getElementById('input_rain').value
+        rainfall: document.getElementById('input_rain').value,
+        farm_area: document.getElementById('input_farm_area').value,
+        water_limit: document.getElementById('input_water').value,
+        budget: document.getElementById('input_budget').value
     };
 
     try {
@@ -188,17 +279,26 @@ async function runPortfolioOptimization() {
             return;
         }
 
-        // Render Candidate Crops List
         document.getElementById('candidatesList').innerText = 
-            "Viable Candidate Crops Isolated for Cluster: " + data.viable_candidates.join(', ');
+            "Viable Candidate Crops Isolated: " + data.viable_candidates.join(', ');
 
         const cardsContainer = document.getElementById('cardsContainer');
-        cardsContainer.innerHTML = ''; // Clear prior traces
+        cardsContainer.innerHTML = ''; 
 
-        // Build tables dynamically for each frontier strategy profile
+        // Build HTML for each card
         for (const [strategyName, details] of Object.entries(data.portfolios)) {
+            
+            // ROI CALCULATION (Profit / Total Budget * 100)
+            const roiPercent = ((details.profit / payload.budget) * 100).toFixed(1);
+            
+            // Create a unique ID for the chart canvas
+            const chartId = 'chart-' + strategyName.replace(/[^a-zA-Z0-9]/g, '');
+
             let tableRows = '';
+            let totalPlantedArea = 0;
+
             details.allocations.forEach(row => {
+                totalPlantedArea += row.hectares;
                 tableRows += `
                     <tr>
                         <td><strong>${row.crop}</strong></td>
@@ -208,13 +308,31 @@ async function runPortfolioOptimization() {
                 `;
             });
 
+            // FALLOW LAND CALCULATION
+            const fallowArea = parseFloat(payload.farm_area) - totalPlantedArea;
+            if (fallowArea > 0.1) {
+                tableRows += `
+                    <tr style="background-color: #f8f9f9; color: #7f8c8d;">
+                        <td><em>Unplanted (Fallow)</em></td>
+                        <td><em>-</em></td>
+                        <td><em>${fallowArea.toFixed(2)} ha</em></td>
+                    </tr>
+                `;
+            }
+
             const cardHtml = `
                 <div class="card">
                     <h3>${strategyName}</h3>
                     <div class="metrics">
                         <div><strong>Projected Net Profit:</strong> INR ${details.profit.toLocaleString()}</div>
+                        <div style="color: #27ae60;"><strong>Return on Budget (ROI):</strong> ${roiPercent}%</div>
                         <div><strong>Water Footprint:</strong> ${details.water.toLocaleString()} m³</div>
                     </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="${chartId}"></canvas>
+                    </div>
+
                     <table>
                         <thead>
                             <tr>
@@ -232,10 +350,46 @@ async function runPortfolioOptimization() {
             cardsContainer.innerHTML += cardHtml;
         }
 
-        document.getElementById('resultsBlock').style.display = 'block';
+        // RENDER THE CHARTS
+        // We have to do this AFTER the HTML is injected into the DOM
+        for (const [strategyName, details] of Object.entries(data.portfolios)) {
+            const chartId = 'chart-' + strategyName.replace(/[^a-zA-Z0-9]/g, '');
+            const ctx = document.getElementById(chartId).getContext('2d');
+            
+            const cropLabels = details.allocations.map(a => a.crop.charAt(0).toUpperCase() + a.crop.slice(1));
+            const cropAreas = details.allocations.map(a => a.hectares);
+            
+            // A nice, professional color palette for agriculture
+            const colors = ['#2ecc71', '#f1c40f', '#e67e22', '#e74c3c', '#3498db', '#9b59b6'];
+
+            const newChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: cropLabels,
+                    datasets: [{
+                        data: cropAreas,
+                        backgroundColor: colors,
+                        borderWidth: 1,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12 } }
+                    }
+                }
+            });
+            activeCharts.push(newChart); // Save to array so we can destroy it later
+        }
 
     } catch (err) {
         alert("Failed to connect to backend engine: " + err.message);
+    } finally {
+        btn.innerText = "Run Optimization Search";
+        btn.disabled = false;
+        btn.style.opacity = "1";
     }
 }
 </script>

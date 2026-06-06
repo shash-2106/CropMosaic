@@ -41,87 +41,120 @@ CROP_AGRONOMIC_DATA = {
     'coffee':      {'yield': 1.0, 'price': 200000, 'water': 10000}
 }
 
-# Production cost estimated as a percentage of total revenue baseline (e.g., ~50%)
+# ==========================================
+# REWRITTEN COST LOGIC: Non-Linear Margins
+# ==========================================
 for crop in CROP_AGRONOMIC_DATA:
     rev = CROP_AGRONOMIC_DATA[crop]['yield'] * CROP_AGRONOMIC_DATA[crop]['price']
-    CROP_AGRONOMIC_DATA[crop]['cost'] = rev * 0.50
+    
+    # 1. Base operational cost (labor, basic prep) ~ INR 25,000/ha
+    # 2. Plus a variable cost (fertilizer, seeds, transport) scaling at 35% of expected revenue
+    calculated_cost = 25000 + (rev * 0.35)
+    
+    # Ensure cost never exceeds 85% of revenue (safeguard against negative baseline margins)
+    CROP_AGRONOMIC_DATA[crop]['cost'] = min(calculated_cost, rev * 0.85)
 
 # Global Fixed Constants
-FARM_AREA = 10.0          # Total land available in hectares
-WATER_CEILING = 75000.0    # Maximum allowable water volume in m³ for the farm portfolio
+# FARM_AREA = 10.0          # Total land available in hectares
+# WATER_CEILING = 75000.0    # Maximum allowable water volume in m³ for the farm portfolio
 
 # ==========================================
 # 2. CUSTOM PYMOO OPTIMIZATION PROBLEM
 # ==========================================
 class CropPortfolioProblem(ElementwiseProblem):
     
-    def __init__(self, target_crops):
+    def __init__(self, target_crops, farm_area, water_ceiling, budget, max_crops=5):
         self.target_crops = target_crops
         self.num_crops = len(target_crops)
+        self.max_crops = max_crops # NEW: Cardinality constraint limit
         
-        # Extract constants for vectors to optimize performance
-        self.profits = np.array([
-            (CROP_AGRONOMIC_DATA[c]['yield'] * CROP_AGRONOMIC_DATA[c]['price']) - CROP_AGRONOMIC_DATA[c]['cost']
-            for c in target_crops
-        ])
+        self.farm_area = float(farm_area)
+        self.water_ceiling = float(water_ceiling)
+        self.budget = float(budget)
+        
+        self.revenues = np.array([CROP_AGRONOMIC_DATA[c]['yield'] * CROP_AGRONOMIC_DATA[c]['price'] for c in target_crops])
+        self.costs = np.array([CROP_AGRONOMIC_DATA[c]['cost'] for c in target_crops])
+        self.profits = self.revenues - self.costs
         self.water_reqs = np.array([CROP_AGRONOMIC_DATA[c]['water'] for c in target_crops])
         
         super().__init__(
-            n_var=self.num_crops,        # Decision variables: allocation fractions per crop
-            n_obj=2,                     # Objective 1: Profit (Max), Objective 2: Water (Min)
-            n_ieq_constr=1,              # Inequality constraint: Total water <= WATER_CEILING
-            xl=np.zeros(self.num_crops), # Lower boundary: 0% land allocation
-            xu=np.ones(self.num_crops)   # Upper boundary: 100% land allocation
+            n_var=self.num_crops,        
+            n_obj=2,                     
+            n_ieq_constr=2,              
+            xl=np.zeros(self.num_crops), 
+            xu=np.ones(self.num_crops)   
         )
 
     def _evaluate(self, x, out, *args, **kwargs):
-        # Enforce sum(x) == 1.0 boundary condition by normalizing raw decision variables
+        # ---------------------------------------------------------
+        # NEW: TOP-K REPAIR OPERATOR
+        # Zero out all but the largest 'max_crops' weights
+        # ---------------------------------------------------------
+        if self.num_crops > self.max_crops:
+            # Find the threshold value of the 5th largest weight
+            threshold = np.sort(x)[-self.max_crops]
+            # Set anything below that threshold to 0.0
+            x = np.where(x >= threshold, x, 0.0)
+            
+        # Enforce sum(x) == 1.0 boundary condition by normalizing
         sum_x = np.sum(x)
-        if sum_x > 0:
+        if sum_x > 1.0:
             allocation_fractions = x / sum_x
         else:
-            allocation_fractions = np.ones(self.num_crops) / self.num_crops
+            allocation_fractions = x
             
-        allocated_hectares = allocation_fractions * FARM_AREA
+        allocated_hectares = allocation_fractions * self.farm_area
         
-        # Objective 1: Maximize Net Regional Profit (Inverted to minimize for pymoo)
+        # Calculate Objectives
         total_profit = np.sum(allocated_hectares * self.profits)
         f1 = -total_profit
         
-        # Objective 2: Minimize Total Volumetric Water Footprint
         total_water = np.sum(allocated_hectares * self.water_reqs)
         f2 = total_water
         
-        # Constraint: Total Water Used - Maximum Available Water Allotment <= 0
-        g1 = total_water - WATER_CEILING
+        # Calculate Constraints
+        g1 = total_water - self.water_ceiling
+        
+        total_cost = np.sum(allocated_hectares * self.costs)
+        g2 = total_cost - self.budget
         
         out["F"] = [f1, f2]
-        out["G"] = [g1]
+        out["G"] = [g1, g2]
 
 # ==========================================
 # 3. ENVIRONMENT FILTERING PIPELINE
 # ==========================================
-def filter_viable_crops(df, user_input, tolerance=1.5):
-    viable_crops = []
+def filter_viable_crops(df, user_input, tolerance=None, top_k=10):
+    """
+    Ranks crops based on how closely they match the user's soil/weather profile.
+    Returns the top_k closest matches to guarantee the optimizer always has viable options.
+    """
+    crop_scores = []
     grouped = df.groupby('label')
     
     for crop, group in grouped:
-        is_viable = True
+        distance = 0
         for feature, val in user_input.items():
-            mean = group[feature].mean()
-            std = group[feature].std()
-            if pd.isna(std) or std == 0:
-                std = 1.0
-                
-            if abs(val - mean) > (tolerance * std):
-                is_viable = False
-                break
-        if is_viable:
-            viable_crops.append(crop)
+            # Skip rainfall because the farmer has an irrigation budget
+            if feature == 'rainfall':
+                continue 
             
-    if len(viable_crops) < 2:
-        return list(CROP_AGRONOMIC_DATA.keys())
+            mean_val = group[feature].mean()
+            if pd.isna(mean_val) or mean_val == 0:
+                mean_val = 0.001  # Prevent division by zero errors
+            
+            # Calculate the percentage difference from the crop's ideal mean
+            pct_diff = abs(val - mean_val) / mean_val
+            distance += pct_diff
+            
+        crop_scores.append((crop, distance))
         
+    # Sort the list by lowest distance (the lowest score means it is the closest match)
+    crop_scores.sort(key=lambda x: x[1])
+    
+    # Extract just the names of the top K crops
+    viable_crops = [item[0] for item in crop_scores[:top_k]]
+    
     return viable_crops
 
 # ==========================================
@@ -197,10 +230,10 @@ if __name__ == "__main__":
             sum_weights = np.sum(raw_weights)
             
             # Normalize to guarantee exact allocation breakdown matching the farm boundary
-            if sum_weights > 0:
-                allocation_fractions = raw_weights / sum_weights
+            if sum_weights > 1.0:
+                fractions = filtered_weights / sum_weights
             else:
-                allocation_fractions = np.ones(len(selected_crops)) / len(selected_crops)
+                fractions = filtered_weights
                 
             for i, crop_name in enumerate(selected_crops):
                 percentage = allocation_fractions[i] * 100

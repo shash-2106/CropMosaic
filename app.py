@@ -11,7 +11,7 @@ from pymoo.termination import get_termination
 import warnings
 
 # Import the problem setup and data constants from your new optimization file
-from portfolio_optimization import CropPortfolioProblem, filter_viable_crops, CROP_AGRONOMIC_DATA, FARM_AREA
+from portfolio_optimization import CropPortfolioProblem, filter_viable_crops, CROP_AGRONOMIC_DATA
 
 warnings.filterwarnings('ignore', category=UserWarning)
 
@@ -34,14 +34,10 @@ def index():
 
 @app.route('/api/optimize', methods=['POST'])
 def api_optimize():
-    """
-    Executes real-time NSGA-II land allocation portfolio optimization
-    based on custom localized soil and weather profiles.
-    """
     try:
         data = request.json
         
-        # Parse inputs
+        # Parse environmental inputs
         user_input = {
             'N': float(data['N']),
             'P': float(data['P']),
@@ -52,14 +48,25 @@ def api_optimize():
             'rainfall': float(data['rainfall'])
         }
         
-        # Step 1: Run environmental threshold filtering matrix
-        selected_crops = filter_viable_crops(df, user_input, tolerance=1.5)
+        # Parse NEW resource constraints (with fallbacks just in case)
+        farm_area = float(data.get('farm_area', 10.0))
+        water_limit = float(data.get('water_limit', 75000.0))
+        budget = float(data.get('budget', 500000.0)) # Default 5 Lakh
+        
+        selected_crops = filter_viable_crops(df, user_input, tolerance=3.0)
         
         if len(selected_crops) < 2:
-            return jsonify({"error": "Localized constraints are too narrow to build a safe cluster portfolio."}), 400
+            return jsonify({"error": "Localized constraints are too narrow."}), 400
             
-        # Step 2: Configure the custom pymoo boundary definitions
-        problem = CropPortfolioProblem(target_crops=selected_crops)
+        # Pass the new constraints to the Optimizer
+        # Pass the new constraints to the Optimizer
+        problem = CropPortfolioProblem(
+            target_crops=selected_crops,
+            farm_area=farm_area,
+            water_ceiling=water_limit,
+            budget=budget,
+            max_crops=5  # Forces the algorithm to focus on 5 crops
+        )
         
         algorithm = NSGA2(
             pop_size=80,
@@ -98,21 +105,38 @@ def api_optimize():
         response_portfolios = {}
         
         for strategy_name, idx in strategy_mappings.items():
-            raw_weights = res.X[idx]
-            sum_weights = np.sum(raw_weights)
+            # Use np.copy to avoid modifying the original pymoo result
+            raw_weights = np.copy(res.X[idx])
             
-            # Enforce land conservation boundary rule
+            # ==========================================
+            # STRICT CARDINALITY ENFORCEMENT (MAX 5 CROPS)
+            # ==========================================
+            max_crops = 5
+            if len(raw_weights) > max_crops:
+                # Find indices of the top 5 highest weights
+                top_indices = np.argsort(raw_weights)[-max_crops:]
+                
+                # Create a clean array keeping ONLY those top 5 weights
+                filtered_weights = np.zeros_like(raw_weights)
+                filtered_weights[top_indices] = raw_weights[top_indices]
+            else:
+                filtered_weights = raw_weights
+
+            sum_weights = np.sum(filtered_weights)
+            
+            # Enforce land conservation boundary rule using the filtered weights
             if sum_weights > 0:
-                fractions = raw_weights / sum_weights
+                fractions = filtered_weights / sum_weights
             else:
                 fractions = np.ones(len(selected_crops)) / len(selected_crops)
                 
             breakdown = []
             for i, crop_name in enumerate(selected_crops):
                 pct = float(fractions[i] * 100)
-                ha = float(fractions[i] * FARM_AREA)
+                ha = float(fractions[i] * farm_area) # Make sure this uses dynamic farm_area!
                 
-                if pct > 0.5:  # Filter out trivial trace allocations
+                # Slightly increase the threshold to catch floating point dust
+                if pct > 1.0:  
                     breakdown.append({
                         "crop": crop_name,
                         "percentage": round(pct, 2),
