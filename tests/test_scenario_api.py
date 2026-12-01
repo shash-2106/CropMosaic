@@ -154,16 +154,17 @@ class ScenarioApiTests(unittest.TestCase):
         self.assertIsNone(result["difference_percent"])
 
     def test_missing_metadata_does_not_claim_reliability_or_ranges(self):
-        reliability = crop_reliability("Rice", 3000)
-        warnings = input_range_warnings({
-            "temperature": 25,
-            "rainfall": 100,
-            "humidity": 70,
-            "ph": 6.5,
-            "nitrogen": 40,
-            "phosphorus": 30,
-            "potassium": 20,
-        })
+        with patch.dict(yield_prediction.MODEL_METADATA, {}, clear=True):
+            reliability = crop_reliability("Rice", 3000)
+            warnings = input_range_warnings({
+                "temperature": 25,
+                "rainfall": 100,
+                "humidity": 70,
+                "ph": 6.5,
+                "nitrogen": 40,
+                "phosphorus": 30,
+                "potassium": 20,
+            })
         self.assertEqual(reliability["category"], "Reliability not established")
         self.assertIsNone(reliability["validation_mae_kg_per_ha"])
         self.assertEqual(warnings[0]["code"], "training_ranges_unavailable")

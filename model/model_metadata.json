@@ -25,10 +25,49 @@
         "min_samples_leaf": 2,
         "random_state": 42
     },
+    "validation_metrics": {
+        "validation_mae": 496.91,
+        "validation_rmse": 843.68,
+        "validation_r2": 0.7734
+    },
     "metrics": {
         "test_mae": 542.9921574627188,
         "test_rmse": 966.5947394576009,
         "test_r2": 0.7021964613573004
+    },
+    "feature_ranges": {
+        "Temperature": {"min": -2.84, "max": 29.12},
+        "Rainfall": {"min": 7.0, "max": 8409.0},
+        "Humidity": {"min": 24.6, "max": 83.4},
+        "pH": {"min": 5.6, "max": 8.0},
+        "Nitrogen": {"min": 0.0, "max": 338.37},
+        "Phosphorus": {"min": 0.0, "max": 173.16},
+        "Potassium": {"min": 0.0, "max": 222.54}
+    },
+    "minimum_crop_validation_observations": 30,
+    "crop_metrics_split": "2015-2017 held-out test",
+    "crop_validation_metrics": {
+        "Sesamum": {"mae_kg_per_ha": 159.0, "observations": 711},
+        "Linseed": {"mae_kg_per_ha": 239.45, "observations": 312},
+        "Cotton": {"mae_kg_per_ha": 245.62, "observations": 414},
+        "Safflower": {"mae_kg_per_ha": 266.14, "observations": 150},
+        "Chickpea": {"mae_kg_per_ha": 341.25, "observations": 735},
+        "Pigeonpea": {"mae_kg_per_ha": 344.12, "observations": 685},
+        "Soybean": {"mae_kg_per_ha": 345.1, "observations": 369},
+        "Minor Pulses": {"mae_kg_per_ha": 356.37, "observations": 833},
+        "Rapeseed & Mustard": {"mae_kg_per_ha": 370.55, "observations": 659},
+        "Castor": {"mae_kg_per_ha": 393.79, "observations": 316},
+        "Sunflower": {"mae_kg_per_ha": 397.38, "observations": 377},
+        "Finger Millet": {"mae_kg_per_ha": 447.05, "observations": 254},
+        "Sorghum (Kharif)": {"mae_kg_per_ha": 450.98, "observations": 499},
+        "Sorghum (Rabi)": {"mae_kg_per_ha": 514.82, "observations": 201},
+        "Rice": {"mae_kg_per_ha": 568.76, "observations": 756},
+        "Pearl Millet": {"mae_kg_per_ha": 570.89, "observations": 464},
+        "Groundnut": {"mae_kg_per_ha": 574.5, "observations": 625},
+        "Wheat": {"mae_kg_per_ha": 625.21, "observations": 714},
+        "Barley": {"mae_kg_per_ha": 762.04, "observations": 362},
+        "Maize": {"mae_kg_per_ha": 1032.3, "observations": 763},
+        "Sugarcane": {"mae_kg_per_ha": 1772.77, "observations": 629}
     },
     "crop_season_mapping": {
         "Rice": "Kharif",

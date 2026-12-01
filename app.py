@@ -116,16 +116,32 @@ def optimize_and_format(data):
     predicted_yields = predict_crop_yields(
         yield_pipeline, farmer_inputs, selected_crops
     )
-    crop_reliability_data = {
-        crop: crop_reliability(map_crop_name(crop), predicted_yields[crop])
-        for crop in selected_crops
-    }
+    crop_reliability_data = {}
+    for crop in selected_crops:
+        model_crop = map_crop_name(crop)
+        info = crop_reliability(model_crop, predicted_yields[crop])
+        info["model_crop_category"] = model_crop
+        info["is_aggregate_category"] = model_crop == "Minor Pulses"
+        crop_reliability_data[crop] = info
     warnings = input_range_warnings(farmer_inputs)
     test_metrics = MODEL_METADATA.get("metrics", {})
+    validation_metrics = MODEL_METADATA.get("validation_metrics", {})
     model_test_summary = None
     if isinstance(test_metrics, dict) and test_metrics.get("test_mae") is not None:
         model_test_summary = {
             "test_mae_kg_per_ha": test_metrics["test_mae"],
+            "test_rmse_kg_per_ha": test_metrics.get("test_rmse"),
+            "test_r2": test_metrics.get("test_r2"),
+            "validation_mae_kg_per_ha": (
+                validation_metrics.get("validation_mae")
+                if isinstance(validation_metrics, dict)
+                else None
+            ),
+            "validation_r2": (
+                validation_metrics.get("validation_r2")
+                if isinstance(validation_metrics, dict)
+                else None
+            ),
             "note": (
                 "Overall test-set MAE; it is not crop-specific and does not "
                 "establish reliability for an individual crop."
@@ -207,6 +223,8 @@ def optimize_and_format(data):
             water = float(CROP_AGRONOMIC_DATA[crop_name]["water"]) * hectares
             model_crop_name = map_crop_name(crop_name)
             reliability = crop_reliability(model_crop_name, yield_kg_per_ha)
+            reliability["model_crop_category"] = model_crop_name
+            reliability["is_aggregate_category"] = model_crop_name == "Minor Pulses"
 
             total_revenue += revenue
             total_profit += profit

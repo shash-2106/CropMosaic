@@ -99,12 +99,22 @@ curl -X POST http://localhost:8000/api/optimize \
 
 ```
 CropMosaic/
-├── .venv/                      # Optional virtual environment
+├── .venv/                      # Python 3.12 virtual environment (scikit-learn==1.6.1)
 ├── app.py                      # Flask API and optimization server
-├── index.html                 # Frontend dashboard
-├── portfolio_optimization.py  # Custom crop portfolio problem definition
-├── Crop_recommendation.csv    # Agronomic dataset used for candidate filtering
-└── README.md                  # This file
+├── index.html                  # Frontend dashboard (Chart.js)
+├── portfolio_optimization.py   # NSGA-II crop portfolio problem definition
+├── ml/
+│   └── yield_prediction.py     # Random Forest inference, reliability, and range checks
+├── model/
+│   ├── yield_prediction_pipeline.pkl
+│   ├── model_metadata.json
+│   └── feature_columns.json
+├── tests/                      # Unit and real-model integration tests
+├── experiments/
+│   └── CropMosaic_Final.ipynb  # Executed Colab notebook (outputs preserved)
+├── Crop_recommendation.csv     # Agronomic dataset used for candidate filtering
+├── GA.py                       # Legacy PyGAD/LinearRegression script (unused by web app)
+└── README.md                   # This file
 ```
 
 ## 🧭 How to Use
@@ -114,16 +124,17 @@ CropMosaic/
 3. Review the recommended portfolios and crop allocations.
 4. Use the preset buttons for quick arid, tropical, or temperate scenarios.
 
-## 🛠️ Notes
+## 🛠️ Notes, Model Performance & Limitations
 
-- `app.py` loads `Crop_recommendation.csv` if available. If the file is missing, the app builds a synthetic fallback dataset from `portfolio_optimization.py`.
-- The frontend sends requests to `/api/optimize` and renders the three generated portfolios.
-- The environmental scenario simulator sends the most recent baseline plus changes in rainfall, temperature, humidity, and/or available water to `/api/scenario`.
-- The optimization engine uses `NSGA2` with 150 generations for fast results.
-- ML yield is predicted in kg/ha and converted to tonnes/ha before multiplying by allocated hectares. The existing crop prices are INR/tonne; existing cultivation cost values are INR/ha and remain unchanged.
-- Crop-wise reliability is marked "Reliability not established" unless crop-specific validation MAE, observation counts, and a minimum-observation threshold are added to `model/model_metadata.json`. Relative-error labels use <=20%, 20-50%, and >50% MAE-to-prediction bands; these are descriptive bands, not confidence levels.
-- Out-of-training-range warnings require `feature_ranges` in `model/model_metadata.json`, with a `min` and `max` for each numeric feature. The supplied metadata has no such ranges, so the API and dashboard explicitly report that the check is unavailable.
-- The current metadata includes one overall test MAE, but no crop-specific validation errors or per-feature training ranges. That overall test score is shown only as context and is not used as a per-crop reliability estimate.
+- **NSGA-II Configuration (`app.py`):** `pop_size=80`, `n_gen=150`, `FloatRandomSampling()`, `SBX(prob=0.9, eta=15)`, `PolynomialMutation(prob=1/n_var, eta=20)`, `eliminate_duplicates=True`, `seed=42`, `max_crops=5`. Objectives minimize `-total_profit` and `total_water` subject to `total_water <= water_limit`, `total_cost <= budget`, and `sum(land_fractions) <= 1.0`.
+- **Yield Model (`model/yield_prediction_pipeline.pkl`):** `RandomForestRegressor` (`n_estimators=100`, `max_depth=15`, `min_samples_leaf=2`, `random_state=42`) with `OneHotEncoder` on `Crop` and `Season` (`scikit-learn==1.6.1`).
+  - **2013–2014 Validation:** MAE `496.91 kg/ha`, RMSE `843.68 kg/ha`, R² `0.7734`.
+  - **2015–2017 Held-out Test:** MAE `542.99 kg/ha`, RMSE `966.59 kg/ha`, R² `0.7022`.
+- **Crop Coverage & Aggregate Categories:** Out of 22 crops in `Crop_recommendation.csv`, **8** are supported by both the ML model and `CROP_AGRONOMIC_DATA` (`blackgram`, `chickpea`, `cotton`, `lentil`, `maize`, `mungbean`, `pigeonpeas`, `rice`). `blackgram`, `lentil`, and `mungbean` map to the aggregate `Minor Pulses` category and therefore share the same predicted yield for a given environment. The remaining 14 crops are excluded with explicit reasons.
+- **Units:** ML yield is predicted in `kg/ha` and converted to `tonnes/ha` (`/ 1000.0`) before multiplying by crop prices (`INR/MT`). Cultivation costs (`INR/ha`) and water requirements (`m³/ha`) are static regional estimates from `CROP_AGRONOMIC_DATA`.
+- **Reliability & Range Warnings:** `feature_ranges` (1981–2012 training min/max), `crop_validation_metrics` (21 crops from the 2015–2017 held-out test split), and `minimum_crop_validation_observations: 30` are populated in `model/model_metadata.json`, activating `input_range_warnings()` and `crop_reliability()` (`<=20%`, `20–50%`, `>50%` relative-MAE bands).
+- **What-If Scenarios:** `/api/scenario` independently re-optimizes baseline and modified inputs (`rainfall`, `temperature`, `humidity`, `water_limit`/`water_availability`) without mutating shared state. Model-based estimates do not constitute real-world agricultural validation.
+- **Legacy Code:** `GA.py` is an older PyGAD + LinearRegression prototype retained for reference only and is not used by the Flask application.
 
 ### Scenario request
 
@@ -165,10 +176,11 @@ Potential next steps:
 
 ## 🎓 Technologies Used
 
-- **Backend:** Python, Flask, Flask-CORS
-- **ML/AI:** PyGAD (Genetic Algorithm), scikit-learn (Linear Regression)
+- **Backend:** Python 3.12, Flask, Flask-CORS
+- **ML / Yield Prediction:** scikit-learn 1.6.1 (`RandomForestRegressor` pipeline), joblib
+- **Multi-Objective Optimization:** `pymoo` (NSGA-II)
 - **Data Processing:** NumPy, Pandas
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla)
+- **Frontend:** HTML5, CSS3, JavaScript (Vanilla), Chart.js
 
 ## 📄 License
 

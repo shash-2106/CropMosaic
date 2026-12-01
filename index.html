@@ -574,10 +574,14 @@ function renderSuitability(
         const maeText = mae === null || mae === undefined
             ? 'Historical validation MAE: not available'
             : `Historical validation MAE: ${numberText(mae)} kg/ha`;
+        const aggregateNote = reliability.is_aggregate_category
+            ? `<small>Aggregate ML category: ${reliability.model_crop_category} (shared yield estimate)</small>`
+            : '';
         return `
             <article class="suitability-item">
                 <strong>${item.crop}</strong> · suitability rank ${item.rank}
                 <small>Predicted yield: ${numberText(yieldValue)} kg/ha (${numberText(Number(yieldValue) / 1000, 4)} tonnes/ha)</small>
+                ${aggregateNote}
                 <small>${maeText}</small>
                 <small>Prediction indicator: ${reliability.category || 'Reliability not established'}</small>
                 ${differences}
@@ -588,7 +592,12 @@ function renderSuitability(
     excludedContainer.innerHTML = excluded.map(item =>
         `<article class="suitability-item"><strong>${item.crop}</strong><small>${item.exclusion_reason || 'Not shortlisted.'}</small></article>`
     ).join('');
-    document.getElementById(detailsId).hidden = excluded.length === 0;
+    const detailsEl = document.getElementById(detailsId);
+    detailsEl.hidden = excluded.length === 0;
+    const summaryEl = detailsEl.querySelector('summary');
+    if (summaryEl && excluded.length > 0) {
+        summaryEl.textContent = `Excluded / unsupported crops (${excluded.length} of ${(data.crop_suitability || []).length} dataset crops not shortlisted)`;
+    }
 }
 
 function displayModelNotes(data, warningsId, metricId) {
@@ -634,9 +643,12 @@ function renderPortfolioCards(containerId, data, payload, chartPrefix) {
             const reliabilityText = mae === null || mae === undefined
                 ? (reliability.category || 'Reliability not established')
                 : `${numberText(mae)} kg/ha MAE · ${reliability.category}`;
+            const aggregateTag = reliability.is_aggregate_category
+                ? `<small>Aggregate: ${reliability.model_crop_category}</small>`
+                : '';
             return `
                 <tr>
-                    <td><strong>${row.crop}</strong><small>${numberText(row.percentage)}% allocation</small></td>
+                    <td><strong>${row.crop}</strong><small>${numberText(row.percentage)}% allocation</small>${aggregateTag}</td>
                     <td>${numberText(row.hectares, 4)} ha</td>
                     <td>${numberText(row.predicted_yield_kg_per_ha)} kg/ha</td>
                     <td>${numberText(row.yield_tonnes_per_ha, 4)} t/ha</td>
@@ -782,15 +794,16 @@ function renderMetricChart(id, title, metric) {
     });
 }
 
-function formatDelta(delta, suffix = '') {
+function formatDelta(delta, suffix = '', prefix = '') {
     if (delta.difference === null || delta.difference === undefined) {
         return 'not available for both scenarios';
     }
-    const sign = delta.difference > 0 ? '+' : '';
+    const sign = delta.difference > 0 ? '+' : (delta.difference < 0 ? '-' : '');
+    const absValue = Math.abs(delta.difference);
     const percentage = delta.difference_percent === null
         ? 'percentage unavailable'
         : `${numberText(delta.difference_percent, 2)}%`;
-    return `${sign}${numberText(delta.difference)}${suffix} (${percentage})`;
+    return `${sign}${prefix}${numberText(absValue)}${suffix} (${percentage})`;
 }
 
 function renderScenarioComparison(data) {
@@ -803,16 +816,16 @@ function renderScenarioComparison(data) {
         `<strong>Removed:</strong> ${cropComparison.removed.join(', ') || 'None'}</div>`;
 
     const metricNames = [
-        ['profit', 'Net profit', '₹'],
-        ['expected_production_tonnes', 'Production', ' t'],
-        ['revenue', 'Revenue', '₹'],
-        ['water', 'Water use', ' m³']
+        ['profit', 'Net profit', '', '₹'],
+        ['expected_production_tonnes', 'Production', ' t', ''],
+        ['revenue', 'Revenue', '', '₹'],
+        ['water', 'Water use', ' m³', '']
     ];
     const deltaContainer = document.getElementById('strategyDeltas');
     deltaContainer.innerHTML = Object.entries(comparison.strategies).map(([strategy, values]) => {
-        const metrics = metricNames.map(([key, label, suffix]) => {
+        const metrics = metricNames.map(([key, label, suffix, prefix]) => {
             const delta = values.metrics[key];
-            return `<span>${label}: ${formatDelta(delta, suffix)}</span>`;
+            return `<span>${label}: ${formatDelta(delta, suffix, prefix)}</span>`;
         }).join('');
         const cropRows = Object.entries(values.crop_allocations).map(([crop, deltas]) => `
             <tr>
@@ -820,9 +833,9 @@ function renderScenarioComparison(data) {
                 <td>${formatDelta(deltas.area_hectares, ' ha')}</td>
                 <td>${formatDelta(deltas.predicted_yield_kg_per_ha, ' kg/ha')}</td>
                 <td>${formatDelta(deltas.production_tonnes, ' t')}</td>
-                <td>${formatDelta(deltas.revenue, ' ₹')}</td>
-                <td>${formatDelta(deltas.cultivation_cost, ' ₹')}</td>
-                <td>${formatDelta(deltas.profit, ' ₹')}</td>
+                <td>${formatDelta(deltas.revenue, '', '₹')}</td>
+                <td>${formatDelta(deltas.cultivation_cost, '', '₹')}</td>
+                <td>${formatDelta(deltas.profit, '', '₹')}</td>
                 <td>${formatDelta(deltas.water, ' m³')}</td>
             </tr>
         `).join('');
