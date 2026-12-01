@@ -1,0 +1,13 @@
+{
+    "features": [
+        "Crop",
+        "Season",
+        "Temperature",
+        "Rainfall",
+        "Humidity",
+        "pH",
+        "Nitrogen",
+        "Phosphorus",
+        "Potassium"
+    ]
+}

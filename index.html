@@ -7,6 +7,10 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+       * {
+            box-sizing: border-box;
+        }
+
        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             /* Keeps the faded crop field background */
@@ -22,11 +26,11 @@
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1500px;
             margin: 0 auto;
             /* Crisp, 95% solid white background - NO BLUR */
             background: rgba(255, 255, 255, 0.95); 
-            padding: 35px;
+            padding: clamp(20px, 3vw, 35px);
             border-radius: 12px;
             box-shadow: 0 12px 40px rgba(0,0,0,0.12);
             border: 1px solid #eaeaea;
@@ -87,14 +91,15 @@
         }
         .portfolio-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 680px), 1fr));
+            gap: 24px;
         }
         .card {
+            min-width: 0;
             border: 1px solid #e2e8f0;
             border-radius: 6px;
             background: #fafbfc;
-            padding: 20px;
+            padding: clamp(16px, 2vw, 24px);
             box-shadow: 0 2px 5px rgba(0,0,0,0.02);
         }
         .card h3 {
@@ -148,9 +153,187 @@
         }
         .chart-container {
             position: relative;
-            height: 220px;
+            height: 280px;
             width: 100%;
-            margin: 15px 0;
+            margin: 20px 0;
+        }
+        .table-scroll {
+            max-width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .table-scroll table {
+            min-width: 680px;
+            table-layout: auto;
+        }
+        .table-scroll th,
+        .table-scroll td {
+            padding: 11px 12px;
+            vertical-align: middle;
+        }
+        .table-scroll th {
+            white-space: normal;
+        }
+        .table-scroll td:not(:first-child) {
+            white-space: nowrap;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 6px 16px;
+            padding: 12px 14px;
+            background: #f1f7fa;
+            border-radius: 4px;
+        }
+        .metrics div {
+            margin: 0;
+        }
+        .scenario-panel,
+        .comparison-panel {
+            margin-top: 28px;
+            padding: 22px;
+            border: 1px solid #dfe8ee;
+            border-radius: 8px;
+            background: rgba(248, 251, 252, 0.96);
+        }
+        .scenario-panel h2,
+        .comparison-panel h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .scenario-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin: 18px 0;
+        }
+        .scenario-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .secondary-button {
+            background: #eaf2f6;
+            color: #2c3e50;
+            border: 1px solid #cbd9e1;
+        }
+        .secondary-button:hover {
+            background: #dceaf1;
+        }
+        .notice,
+        .warning-list {
+            margin: 12px 0;
+            padding: 12px 15px;
+            border-radius: 5px;
+            line-height: 1.5;
+        }
+        .notice {
+            background: #eef6fa;
+            color: #31556a;
+        }
+        .warning-list {
+            background: #fff7e6;
+            color: #795b1a;
+        }
+        .warning-list:empty {
+            display: none;
+        }
+        .suitability-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .suitability-item {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            background: #fff;
+            line-height: 1.5;
+        }
+        .suitability-item small {
+            display: block;
+            color: #576574;
+        }
+        .comparison-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .comparison-charts .chart-container {
+            height: 240px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+        }
+        .scenario-columns {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 22px;
+        }
+        .scenario-columns > section {
+            min-width: 0;
+        }
+        .scenario-columns .portfolio-cards {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .scenario-columns .card {
+            padding: 16px;
+        }
+        .delta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 14px 0 20px;
+        }
+        .delta-item {
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+        }
+        .delta-item strong,
+        .delta-item span {
+            display: block;
+        }
+        .delta-item span {
+            margin-top: 5px;
+            color: #536575;
+            font-size: 0.92em;
+        }
+        .empty-state {
+            padding: 20px;
+            border: 1px dashed #bdc3c7;
+            border-radius: 5px;
+            color: #596775;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 16px 10px;
+            }
+            .container {
+                padding: 18px 14px;
+            }
+            .chart-container {
+                height: 240px;
+            }
+            .candidates-tag {
+                line-height: 1.5;
+            }
+            .scenario-panel,
+            .comparison-panel {
+                padding: 16px;
+            }
+            .scenario-columns {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
     </style>
 </head>
@@ -212,47 +395,127 @@
     <div class="results-section" id="resultsBlock">
         <h2>Optimal Evolutionary Strategies</h2>
         <div class="candidates-tag" id="candidatesList"></div>
+        <div class="warning-list" id="predictionWarnings" role="status"></div>
+        <p class="notice" id="modelMetricNote"></p>
+        <h3>Crop suitability and prediction indicators</h3>
+        <div class="suitability-list" id="suitabilityList"></div>
+        <details id="excludedCropsDetails">
+            <summary>Why other crops were not shortlisted</summary>
+            <div class="suitability-list" id="excludedCropsList"></div>
+        </details>
         
         <div class="portfolio-cards" id="cardsContainer"></div>
     </div>
+
+    <section class="scenario-panel" aria-labelledby="scenarioHeading">
+        <h2 id="scenarioHeading">Environmental What-If Scenario</h2>
+        <p>Run a separate estimate using the most recent baseline inputs. Change one or more environmental values or available water.</p>
+        <div class="scenario-inputs">
+            <div class="form-group">
+                <label for="scenario_rain">Scenario rainfall (mm)</label>
+                <input type="number" id="scenario_rain" step="any">
+            </div>
+            <div class="form-group">
+                <label for="scenario_temp">Scenario temperature (°C)</label>
+                <input type="number" id="scenario_temp" step="any">
+            </div>
+            <div class="form-group">
+                <label for="scenario_hum">Scenario humidity (%)</label>
+                <input type="number" id="scenario_hum" step="any">
+            </div>
+            <div class="form-group">
+                <label for="scenario_water">Scenario available water (m³)</label>
+                <input type="number" id="scenario_water" step="any">
+            </div>
+        </div>
+        <div class="scenario-actions">
+            <button type="button" id="runScenarioButton" class="secondary-button" onclick="runScenarioComparison()" disabled>Compare Scenario</button>
+            <button type="button" class="secondary-button" onclick="resetScenarioInputs()">Reset to baseline</button>
+            <span id="scenarioStatus" role="status"></span>
+        </div>
+    </section>
+
+    <section class="comparison-panel" id="scenarioResultsBlock" hidden>
+        <h2>Baseline vs Modified Scenario</h2>
+        <p class="notice" id="simulationNotice"></p>
+        <div id="scenarioCandidateComparison"></div>
+        <div class="delta-grid" id="strategyDeltas"></div>
+        <div class="comparison-charts">
+            <div class="chart-container"><canvas id="comparisonProfitChart"></canvas></div>
+            <div class="chart-container"><canvas id="comparisonProductionChart"></canvas></div>
+            <div class="chart-container"><canvas id="comparisonRevenueChart"></canvas></div>
+            <div class="chart-container"><canvas id="comparisonWaterChart"></canvas></div>
+        </div>
+        <div class="scenario-columns">
+            <section>
+                <h3>Baseline results</h3>
+                <div class="candidates-tag" id="baselineScenarioCandidates"></div>
+                <div class="warning-list" id="baselineScenarioWarnings"></div>
+                <h4>Baseline crop suitability</h4>
+                <div class="suitability-list" id="baselineScenarioSuitability"></div>
+                <details id="baselineExcludedDetails">
+                    <summary>Baseline excluded crop reasons</summary>
+                    <div class="suitability-list" id="baselineExcludedCrops"></div>
+                </details>
+                <div class="portfolio-cards" id="baselineScenarioCards"></div>
+            </section>
+            <section>
+                <h3>Modified scenario results</h3>
+                <div class="candidates-tag" id="modifiedScenarioCandidates"></div>
+                <div class="warning-list" id="modifiedScenarioWarnings"></div>
+                <h4>Modified scenario crop suitability</h4>
+                <div class="suitability-list" id="modifiedScenarioSuitability"></div>
+                <details id="modifiedExcludedDetails">
+                    <summary>Modified scenario excluded crop reasons</summary>
+                    <div class="suitability-list" id="modifiedExcludedCrops"></div>
+                </details>
+                <div class="portfolio-cards" id="modifiedScenarioCards"></div>
+            </section>
+        </div>
+    </section>
 </div>
 
 <script>
-// Keep track of charts so we can destroy old ones when running a new search
-let activeCharts = [];
+const activeCharts = {};
+let baselinePayload = null;
+const strategyLabels = {
+    aggressive: 'Aggressive (Max Profit)',
+    balanced: 'Balanced Compromise',
+    conservative: 'Conservative (Min Water)'
+};
 
-// 1. QUICK-TEST PRESET LOGIC
-function loadPreset(type) {
-    const presets = {
-        'arid': { N: 20, P: 30, K: 20, temp: 35, hum: 30, ph: 7.5, rain: 40 },
-        'tropical': { N: 80, P: 60, K: 50, temp: 28, hum: 85, ph: 6.0, rain: 220 },
-        'temperate': { N: 50, P: 50, K: 40, temp: 22, hum: 60, ph: 6.5, rain: 120 }
-    };
-    const p = presets[type];
-    document.getElementById('input_N').value = p.N;
-    document.getElementById('input_P').value = p.P;
-    document.getElementById('input_K').value = p.K;
-    document.getElementById('input_temp').value = p.temp;
-    document.getElementById('input_hum').value = p.hum;
-    document.getElementById('input_ph').value = p.ph;
-    document.getElementById('input_rain').value = p.rain;
+function clearCharts(prefix) {
+    Object.keys(activeCharts).forEach(id => {
+        if (id.startsWith(prefix)) {
+            activeCharts[id].destroy();
+            delete activeCharts[id];
+        }
+    });
 }
 
-async function runPortfolioOptimization() {
-    const btn = document.querySelector('button');
-    btn.innerText = "Running Evolutionary Optimization... ⏳";
-    btn.disabled = true;
-    btn.style.opacity = "0.7";
+function replaceChart(id, config) {
+    if (activeCharts[id]) activeCharts[id].destroy();
+    activeCharts[id] = new Chart(document.getElementById(id).getContext('2d'), config);
+}
 
-    // Clear old charts to prevent glitching
-    activeCharts.forEach(chart => chart.destroy());
-    activeCharts = [];
+function loadPreset(type) {
+    const presets = {
+        arid: { N: 20, P: 30, K: 20, temp: 35, hum: 30, ph: 7.5, rain: 40 },
+        tropical: { N: 80, P: 60, K: 50, temp: 28, hum: 85, ph: 6.0, rain: 220 },
+        temperate: { N: 50, P: 50, K: 40, temp: 22, hum: 60, ph: 6.5, rain: 120 }
+    };
+    const preset = presets[type];
+    document.getElementById('input_N').value = preset.N;
+    document.getElementById('input_P').value = preset.P;
+    document.getElementById('input_K').value = preset.K;
+    document.getElementById('input_temp').value = preset.temp;
+    document.getElementById('input_hum').value = preset.hum;
+    document.getElementById('input_ph').value = preset.ph;
+    document.getElementById('input_rain').value = preset.rain;
+}
 
-    document.getElementById('cardsContainer').innerHTML = '';
-    document.getElementById('candidatesList').innerText = "Analyzing environmental boundaries...";
-    document.getElementById('resultsBlock').style.display = 'block';
-
-    const payload = {
+function readFarmerInputs() {
+    return {
         N: document.getElementById('input_N').value,
         P: document.getElementById('input_P').value,
         K: document.getElementById('input_K').value,
@@ -264,132 +527,400 @@ async function runPortfolioOptimization() {
         water_limit: document.getElementById('input_water').value,
         budget: document.getElementById('input_budget').value
     };
+}
 
-    try {
-        const response = await fetch('/api/optimize', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        
-        const data = await response.json();
-        
-        if (data.error) {
-            alert("Optimization Error: " + data.error);
-            return;
+function numberText(value, digits = 2) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed)
+        ? parsed.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: digits })
+        : '—';
+}
+
+function showWarnings(elementId, warnings) {
+    const element = document.getElementById(elementId);
+    element.innerHTML = (warnings || []).map(warning =>
+        `<div>${warning.message}</div>`
+    ).join('');
+}
+
+function renderSuitability(
+    data,
+    selectedId = 'suitabilityList',
+    excludedId = 'excludedCropsList',
+    detailsId = 'excludedCropsDetails'
+) {
+    const selected = (data.crop_suitability || []).filter(item => item.selected);
+    const excluded = (data.crop_suitability || []).filter(item => !item.selected);
+    const selectedContainer = document.getElementById(selectedId);
+    const excludedContainer = document.getElementById(excludedId);
+    const reliabilityByCrop = data.crop_reliability || {};
+
+    selectedContainer.innerHTML = selected.map(item => {
+        const yieldValue = data.predicted_yields[item.crop];
+        const reliability = reliabilityByCrop[item.crop] || {};
+        const featureNames = {
+            rainfall: 'Rainfall',
+            temperature: 'Temperature',
+            humidity: 'Humidity',
+            ph: 'Soil pH',
+            N: 'Nitrogen',
+            P: 'Phosphorus',
+            K: 'Potassium'
+        };
+        const differences = Object.entries(item.feature_differences || {}).map(([key, value]) =>
+            `<small>${featureNames[key] || key}: ${value.difference_percent}% from dataset mean (${numberText(value.dataset_mean)})</small>`
+        ).join('');
+        const mae = reliability.validation_mae_kg_per_ha;
+        const maeText = mae === null || mae === undefined
+            ? 'Historical validation MAE: not available'
+            : `Historical validation MAE: ${numberText(mae)} kg/ha`;
+        return `
+            <article class="suitability-item">
+                <strong>${item.crop}</strong> · suitability rank ${item.rank}
+                <small>Predicted yield: ${numberText(yieldValue)} kg/ha (${numberText(Number(yieldValue) / 1000, 4)} tonnes/ha)</small>
+                <small>${maeText}</small>
+                <small>Prediction indicator: ${reliability.category || 'Reliability not established'}</small>
+                ${differences}
+            </article>
+        `;
+    }).join('') || '<div class="empty-state">No crop suitability details are available.</div>';
+
+    excludedContainer.innerHTML = excluded.map(item =>
+        `<article class="suitability-item"><strong>${item.crop}</strong><small>${item.exclusion_reason || 'Not shortlisted.'}</small></article>`
+    ).join('');
+    document.getElementById(detailsId).hidden = excluded.length === 0;
+}
+
+function displayModelNotes(data, warningsId, metricId) {
+    showWarnings(warningsId, data.warnings);
+    const metric = data.model_test_metrics;
+    const target = document.getElementById(metricId);
+    target.textContent = metric
+        ? `Model-wide test MAE: ${numberText(metric.test_mae_kg_per_ha)} kg/ha. ${metric.note}`
+        : 'No crop-specific validation metrics are available; crop prediction reliability is not established.';
+}
+
+function normalizedPortfolios(data) {
+    const portfolios = data.portfolios || data.strategies || {};
+    return Object.entries(portfolios).map(([key, value]) => ({
+        key,
+        label: strategyLabels[key] || key,
+        details: value
+    }));
+}
+
+function renderPortfolioCards(containerId, data, payload, chartPrefix) {
+    const container = document.getElementById(containerId);
+    clearCharts(chartPrefix);
+    const portfolios = normalizedPortfolios(data);
+    if (!portfolios.length) {
+        container.innerHTML = '<div class="empty-state">No portfolio strategies were returned.</div>';
+        return;
+    }
+
+    container.innerHTML = portfolios.map(({ key, label, details }) => {
+        const chartId = `${chartPrefix}${key.replace(/[^a-zA-Z0-9]/g, '')}`;
+        const allocations = details.allocations || [];
+        const plantedArea = allocations.reduce((sum, row) => sum + Number(row.hectares || 0), 0);
+        const farmArea = Number(payload.farm_area);
+        const fallowArea = farmArea - plantedArea;
+        const roi = Number(payload.budget) > 0
+            ? Number(details.profit) / Number(payload.budget) * 100
+            : 0;
+
+        let rows = allocations.map(row => {
+            const reliability = row.reliability || {};
+            const mae = reliability.validation_mae_kg_per_ha;
+            const reliabilityText = mae === null || mae === undefined
+                ? (reliability.category || 'Reliability not established')
+                : `${numberText(mae)} kg/ha MAE · ${reliability.category}`;
+            return `
+                <tr>
+                    <td><strong>${row.crop}</strong><small>${numberText(row.percentage)}% allocation</small></td>
+                    <td>${numberText(row.hectares, 4)} ha</td>
+                    <td>${numberText(row.predicted_yield_kg_per_ha)} kg/ha</td>
+                    <td>${numberText(row.yield_tonnes_per_ha, 4)} t/ha</td>
+                    <td>${numberText(row.expected_production_tonnes, 4)} t</td>
+                    <td>₹${numberText(row.estimated_revenue)}</td>
+                    <td>₹${numberText(row.cultivation_cost)}</td>
+                    <td>₹${numberText(row.estimated_profit)}</td>
+                    <td>${numberText(row.water_consumption_m3)} m³</td>
+                    <td>${reliabilityText}</td>
+                </tr>
+            `;
+        }).join('');
+        if (fallowArea > 0.01) {
+            rows += `<tr class="fallow-row"><td><em>Unplanted (fallow)</em></td><td>${numberText(fallowArea, 4)} ha</td><td colspan="8">No crop assigned</td></tr>`;
+        }
+        if (!rows) {
+            rows = '<tr><td colspan="10">No land allocated in this strategy.</td></tr>';
         }
 
-        document.getElementById('candidatesList').innerText = 
-            "Viable Candidate Crops Isolated: " + data.viable_candidates.join(', ');
-
-        const cardsContainer = document.getElementById('cardsContainer');
-        cardsContainer.innerHTML = ''; 
-
-        // Build HTML for each card
-        for (const [strategyName, details] of Object.entries(data.portfolios)) {
-            
-            // ROI CALCULATION (Profit / Total Budget * 100)
-            const roiPercent = ((details.profit / payload.budget) * 100).toFixed(1);
-            
-            // Create a unique ID for the chart canvas
-            const chartId = 'chart-' + strategyName.replace(/[^a-zA-Z0-9]/g, '');
-
-            let tableRows = '';
-            let totalPlantedArea = 0;
-
-            details.allocations.forEach(row => {
-                totalPlantedArea += row.hectares;
-                tableRows += `
-                    <tr>
-                        <td><strong>${row.crop}</strong></td>
-                        <td>${row.percentage}%</td>
-                        <td>${row.hectares} ha</td>
-                    </tr>
-                `;
-            });
-
-            // FALLOW LAND CALCULATION
-            const fallowArea = parseFloat(payload.farm_area) - totalPlantedArea;
-            if (fallowArea > 0.1) {
-                tableRows += `
-                    <tr style="background-color: #f8f9f9; color: #7f8c8d;">
-                        <td><em>Unplanted (Fallow)</em></td>
-                        <td><em>-</em></td>
-                        <td><em>${fallowArea.toFixed(2)} ha</em></td>
-                    </tr>
-                `;
-            }
-
-            const cardHtml = `
-                <div class="card">
-                    <h3>${strategyName}</h3>
-                    <div class="metrics">
-                        <div><strong>Projected Net Profit:</strong> INR ${details.profit.toLocaleString()}</div>
-                        <div style="color: #27ae60;"><strong>Return on Budget (ROI):</strong> ${roiPercent}%</div>
-                        <div><strong>Water Footprint:</strong> ${details.water.toLocaleString()} m³</div>
-                    </div>
-                    
-                    <div class="chart-container">
-                        <canvas id="${chartId}"></canvas>
-                    </div>
-
+        return `
+            <article class="card">
+                <h3>${label}</h3>
+                <div class="metrics">
+                    <div><strong>Expected production:</strong> ${numberText(details.expected_production_tonnes, 4)} t</div>
+                    <div><strong>Estimated revenue:</strong> ₹${numberText(details.revenue)}</div>
+                    <div><strong>Cultivation cost:</strong> ₹${numberText(details.cultivation_cost)}</div>
+                    <div><strong>Expected net profit:</strong> ₹${numberText(details.profit)}</div>
+                    <div><strong>Return on budget:</strong> ${numberText(roi, 1)}%</div>
+                    <div><strong>Water consumption:</strong> ${numberText(details.water)} m³</div>
+                </div>
+                <div class="chart-container"><canvas id="${chartId}"></canvas></div>
+                <div class="table-scroll" role="region" aria-label="${label} crop results" tabindex="0">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>Crop</th>
-                                <th>Allocation</th>
-                                <th>Area</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${tableRows}
-                        </tbody>
+                        <thead><tr>
+                            <th>Crop</th><th>Allocated land</th><th>Predicted yield (kg/ha)</th>
+                            <th>Yield (tonnes/ha)</th><th>Production (tonnes)</th>
+                            <th>Revenue</th><th>Cultivation cost</th>
+                            <th>Net profit</th><th>Water</th><th>Prediction reliability</th>
+                        </tr></thead>
+                        <tbody>${rows}</tbody>
                     </table>
                 </div>
-            `;
-            cardsContainer.innerHTML += cardHtml;
-        }
+            </article>
+        `;
+    }).join('');
 
-        // RENDER THE CHARTS
-        // We have to do this AFTER the HTML is injected into the DOM
-        for (const [strategyName, details] of Object.entries(data.portfolios)) {
-            const chartId = 'chart-' + strategyName.replace(/[^a-zA-Z0-9]/g, '');
-            const ctx = document.getElementById(chartId).getContext('2d');
-            
-            const cropLabels = details.allocations.map(a => a.crop.charAt(0).toUpperCase() + a.crop.slice(1));
-            const cropAreas = details.allocations.map(a => a.hectares);
-            
-            // A nice, professional color palette for agriculture
-            const colors = ['#2ecc71', '#f1c40f', '#e67e22', '#e74c3c', '#3498db', '#9b59b6'];
+    portfolios.forEach(({ key, details }) => {
+        const chartId = `${chartPrefix}${key.replace(/[^a-zA-Z0-9]/g, '')}`;
+        const allocations = details.allocations || [];
+        replaceChart(chartId, {
+            type: 'doughnut',
+            data: {
+                labels: allocations.map(row => row.crop),
+                datasets: [{
+                    data: allocations.map(row => row.hectares),
+                    backgroundColor: ['#2ecc71', '#f1c40f', '#e67e22', '#e74c3c', '#3498db'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }
+            }
+        });
+    });
+}
 
-            const newChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: cropLabels,
-                    datasets: [{
-                        data: cropAreas,
-                        backgroundColor: colors,
-                        borderWidth: 1,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'right', labels: { boxWidth: 12 } }
-                    }
-                }
-            });
-            activeCharts.push(newChart); // Save to array so we can destroy it later
-        }
+async function postJson(path, payload) {
+    const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok || result.error) {
+        throw new Error(result.error || `Request failed (${response.status})`);
+    }
+    return result;
+}
 
+function setScenarioInputs(payload) {
+    document.getElementById('scenario_rain').value = payload.rainfall;
+    document.getElementById('scenario_temp').value = payload.temperature;
+    document.getElementById('scenario_hum').value = payload.humidity;
+    document.getElementById('scenario_water').value = payload.water_limit;
+}
+
+function resetScenarioInputs() {
+    if (baselinePayload) {
+        setScenarioInputs(baselinePayload);
+        return;
+    }
+    setScenarioInputs(readFarmerInputs());
+}
+
+async function runPortfolioOptimization() {
+    const btn = document.querySelector('button[onclick="runPortfolioOptimization()"]');
+    const status = document.getElementById('candidatesList');
+    btn.disabled = true;
+    btn.textContent = 'Running optimization…';
+    status.textContent = 'Analyzing environmental conditions and estimating portfolios…';
+    document.getElementById('resultsBlock').style.display = 'block';
+    document.getElementById('cardsContainer').innerHTML = '';
+    document.getElementById('scenarioResultsBlock').hidden = true;
+
+    try {
+        const payload = readFarmerInputs();
+        const data = await postJson('/api/optimize', payload);
+        baselinePayload = { ...payload };
+        document.getElementById('runScenarioButton').disabled = false;
+        setScenarioInputs(baselinePayload);
+        status.textContent = `Shortlisted crops: ${(data.viable_candidates || []).join(', ')}`;
+        displayModelNotes(data, 'predictionWarnings', 'modelMetricNote');
+        renderSuitability(data);
+        renderPortfolioCards('cardsContainer', data, payload, 'baseline-');
     } catch (err) {
-        alert("Failed to connect to backend engine: " + err.message);
+        status.textContent = `Optimization failed: ${err.message}`;
+        document.getElementById('cardsContainer').innerHTML =
+            '<div class="empty-state">No results are available. Correct the inputs and try again.</div>';
     } finally {
-        btn.innerText = "Run Optimization Search";
         btn.disabled = false;
-        btn.style.opacity = "1";
+        btn.textContent = 'Run Optimization Search';
+    }
+}
+
+function renderMetricChart(id, title, metric) {
+    const entries = Object.entries(metric);
+    replaceChart(id, {
+        type: 'bar',
+        data: {
+            labels: entries.map(([name]) => strategyLabels[name] || name),
+            datasets: [
+                { label: 'Baseline', data: entries.map(([, values]) => values.baseline), backgroundColor: '#3498db' },
+                { label: 'Modified scenario', data: entries.map(([, values]) => values.scenario), backgroundColor: '#27ae60' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { title: { display: true, text: title } }
+        }
+    });
+}
+
+function formatDelta(delta, suffix = '') {
+    if (delta.difference === null || delta.difference === undefined) {
+        return 'not available for both scenarios';
+    }
+    const sign = delta.difference > 0 ? '+' : '';
+    const percentage = delta.difference_percent === null
+        ? 'percentage unavailable'
+        : `${numberText(delta.difference_percent, 2)}%`;
+    return `${sign}${numberText(delta.difference)}${suffix} (${percentage})`;
+}
+
+function renderScenarioComparison(data) {
+    const comparison = data.comparison;
+    const cropComparison = comparison.candidate_crops;
+    document.getElementById('scenarioCandidateComparison').innerHTML =
+        `<div class="candidates-tag"><strong>Baseline crops:</strong> ${cropComparison.baseline.join(', ')}<br>` +
+        `<strong>Modified scenario crops:</strong> ${cropComparison.scenario.join(', ')}<br>` +
+        `<strong>Added:</strong> ${cropComparison.added.join(', ') || 'None'} · ` +
+        `<strong>Removed:</strong> ${cropComparison.removed.join(', ') || 'None'}</div>`;
+
+    const metricNames = [
+        ['profit', 'Net profit', '₹'],
+        ['expected_production_tonnes', 'Production', ' t'],
+        ['revenue', 'Revenue', '₹'],
+        ['water', 'Water use', ' m³']
+    ];
+    const deltaContainer = document.getElementById('strategyDeltas');
+    deltaContainer.innerHTML = Object.entries(comparison.strategies).map(([strategy, values]) => {
+        const metrics = metricNames.map(([key, label, suffix]) => {
+            const delta = values.metrics[key];
+            return `<span>${label}: ${formatDelta(delta, suffix)}</span>`;
+        }).join('');
+        const cropRows = Object.entries(values.crop_allocations).map(([crop, deltas]) => `
+            <tr>
+                <td>${crop}</td>
+                <td>${formatDelta(deltas.area_hectares, ' ha')}</td>
+                <td>${formatDelta(deltas.predicted_yield_kg_per_ha, ' kg/ha')}</td>
+                <td>${formatDelta(deltas.production_tonnes, ' t')}</td>
+                <td>${formatDelta(deltas.revenue, ' ₹')}</td>
+                <td>${formatDelta(deltas.cultivation_cost, ' ₹')}</td>
+                <td>${formatDelta(deltas.profit, ' ₹')}</td>
+                <td>${formatDelta(deltas.water, ' m³')}</td>
+            </tr>
+        `).join('');
+        const cropTable = cropRows
+            ? `<details><summary>Crop-by-crop differences</summary><div class="table-scroll"><table>
+                <thead><tr><th>Crop</th><th>Allocated area</th><th>Predicted yield</th>
+                <th>Production</th><th>Revenue</th><th>Cultivation cost</th><th>Net profit</th>
+                <th>Water</th></tr></thead><tbody>${cropRows}</tbody></table></div></details>`
+            : '<span>No allocated-crop differences to show.</span>';
+        return `<div class="delta-item"><strong>${strategyLabels[strategy] || strategy}</strong>${metrics}${cropTable}</div>`;
+    }).join('');
+
+    const metricsForChart = name => Object.fromEntries(
+        Object.entries(comparison.strategies).map(([strategy, item]) => [strategy, item.metrics[name]])
+    );
+    renderMetricChart('comparisonProfitChart', 'Net profit (INR)', metricsForChart('profit'));
+    renderMetricChart('comparisonProductionChart', 'Expected production (tonnes)', metricsForChart('expected_production_tonnes'));
+    renderMetricChart('comparisonRevenueChart', 'Expected revenue (INR)', metricsForChart('revenue'));
+    renderMetricChart('comparisonWaterChart', 'Water consumption (m³)', metricsForChart('water'));
+}
+
+async function runScenarioComparison() {
+    const button = document.getElementById('runScenarioButton');
+    const status = document.getElementById('scenarioStatus');
+    if (!baselinePayload) {
+        status.textContent = 'Run the baseline optimization first.';
+        return;
+    }
+
+    const scenario = {};
+    const scenarioFields = [
+        ['rainfall', 'scenario_rain', 'rainfall'],
+        ['temperature', 'scenario_temp', 'temperature'],
+        ['humidity', 'scenario_hum', 'humidity'],
+        ['water_limit', 'scenario_water', 'water_limit']
+    ];
+    for (const [key, elementId, baselineKey] of scenarioFields) {
+        const rawValue = document.getElementById(elementId).value.trim();
+        if (rawValue === '') continue;
+        const value = Number(rawValue);
+        if (!Number.isFinite(value)) {
+            status.textContent = `${key} must be a finite number.`;
+            return;
+        }
+        if (value !== Number(baselinePayload[baselineKey])) scenario[key] = value;
+    }
+    if (!Object.keys(scenario).length) {
+        status.textContent = 'Change at least one scenario value before comparing.';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Evaluating scenario…';
+    status.textContent = 'Evaluating baseline and modified scenario independently…';
+    try {
+        const data = await postJson('/api/scenario', {
+            baseline: { ...baselinePayload },
+            scenario
+        });
+        document.getElementById('scenarioResultsBlock').hidden = false;
+        document.getElementById('simulationNotice').textContent = data.simulation_notice;
+        document.getElementById('baselineScenarioCandidates').textContent =
+            `Shortlisted crops: ${data.baseline.candidate_crops.join(', ')}`;
+        document.getElementById('modifiedScenarioCandidates').textContent =
+            `Shortlisted crops: ${data.scenario.candidate_crops.join(', ')}`;
+        displayModelNotes(data.baseline, 'baselineScenarioWarnings', 'modelMetricNote');
+        showWarnings('modifiedScenarioWarnings', data.scenario.warnings);
+        renderSuitability(
+            data.baseline,
+            'baselineScenarioSuitability',
+            'baselineExcludedCrops',
+            'baselineExcludedDetails'
+        );
+        renderSuitability(
+            data.scenario,
+            'modifiedScenarioSuitability',
+            'modifiedExcludedCrops',
+            'modifiedExcludedDetails'
+        );
+        renderPortfolioCards('baselineScenarioCards', data.baseline, baselinePayload, 'scenario-base-');
+        const scenarioPayload = {
+            ...baselinePayload,
+            ...scenario,
+            water_limit: scenario.water_limit === undefined
+                ? baselinePayload.water_limit
+                : scenario.water_limit
+        };
+        renderPortfolioCards('modifiedScenarioCards', data.scenario, scenarioPayload, 'scenario-modified-');
+        renderScenarioComparison(data);
+        status.textContent = 'Scenario comparison is ready.';
+    } catch (err) {
+        document.getElementById('scenarioResultsBlock').hidden = false;
+        document.getElementById('scenarioCandidateComparison').innerHTML =
+            `<div class="empty-state">Scenario failed: ${err.message}</div>`;
+        status.textContent = 'Scenario comparison could not be completed.';
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Compare Scenario';
     }
 }
 </script>

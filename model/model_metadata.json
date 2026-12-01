@@ -1,0 +1,57 @@
+{
+    "model_name": "CropMosaic RandomForestRegressor Pipeline",
+    "target_variable": "Yield (kg/ha)",
+    "training_period": "1981-2012",
+    "validation_period": "2013-2014",
+    "test_period": "2015-2017",
+    "feature_columns": {
+        "categorical": [
+            "Crop",
+            "Season"
+        ],
+        "numerical": [
+            "Temperature",
+            "Rainfall",
+            "Humidity",
+            "pH",
+            "Nitrogen",
+            "Phosphorus",
+            "Potassium"
+        ]
+    },
+    "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 15,
+        "min_samples_leaf": 2,
+        "random_state": 42
+    },
+    "metrics": {
+        "test_mae": 542.9921574627188,
+        "test_rmse": 966.5947394576009,
+        "test_r2": 0.7021964613573004
+    },
+    "crop_season_mapping": {
+        "Rice": "Kharif",
+        "Maize": "Kharif",
+        "Cotton": "Kharif",
+        "Groundnut": "Kharif",
+        "Moong(Green Gram)": "Kharif",
+        "Urad": "Kharif",
+        "Sesamum": "Kharif",
+        "Castor": "Kharif",
+        "Arhar/Tur": "Kharif",
+        "Soyabean": "Kharif",
+        "Jowar": "Kharif",
+        "Ragi": "Kharif",
+        "Bajra": "Kharif",
+        "Niger seed": "Kharif",
+        "Sunflower": "Kharif",
+        "Wheat": "Rabi",
+        "Chickpea": "Rabi",
+        "Mustard": "Rabi",
+        "Barley": "Rabi",
+        "Linseed": "Rabi",
+        "Sugarcane": "Whole Year"
+    },
+    "training_date": "2026-12-01 16:57:51"
+}

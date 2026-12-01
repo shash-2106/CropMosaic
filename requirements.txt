@@ -1,0 +1,7 @@
+Flask>=3.0,<4
+Flask-Cors>=4.0,<6
+numpy>=1.24,<3
+pandas>=2.0,<3
+pymoo>=0.6,<1
+joblib>=1.3,<2
+scikit-learn==1.6.1

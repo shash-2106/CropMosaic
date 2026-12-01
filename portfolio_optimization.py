@@ -63,7 +63,8 @@ for crop in CROP_AGRONOMIC_DATA:
 # ==========================================
 class CropPortfolioProblem(ElementwiseProblem):
     
-    def __init__(self, target_crops, farm_area, water_ceiling, budget, max_crops=5):
+    def __init__(self, target_crops, farm_area, water_ceiling, budget,
+                 predicted_yields=None, max_crops=5):
         self.target_crops = target_crops
         self.num_crops = len(target_crops)
         self.max_crops = max_crops # NEW: Cardinality constraint limit
@@ -72,7 +73,33 @@ class CropPortfolioProblem(ElementwiseProblem):
         self.water_ceiling = float(water_ceiling)
         self.budget = float(budget)
         
-        self.revenues = np.array([CROP_AGRONOMIC_DATA[c]['yield'] * CROP_AGRONOMIC_DATA[c]['price'] for c in target_crops])
+        if predicted_yields is not None:
+            missing = [crop for crop in target_crops if crop not in predicted_yields]
+            if missing:
+                raise ValueError(
+                    "Missing predicted yields for: {}".format(", ".join(missing))
+                )
+            self.predicted_yields = np.array(
+                [float(predicted_yields[c]) for c in target_crops],
+                dtype=float,
+            )
+            if not np.all(np.isfinite(self.predicted_yields)):
+                raise ValueError("Predicted yields must contain only finite values.")
+            if np.any(self.predicted_yields < 0):
+                raise ValueError("Predicted yields must be non-negative.")
+        else:
+            # Backward compatibility for direct standalone use only.
+            self.predicted_yields = np.array(
+                [CROP_AGRONOMIC_DATA[c]['yield'] * 1000.0 for c in target_crops],
+                dtype=float,
+            )
+
+        static_mt_yields = self.predicted_yields / 1000.0
+        prices_per_mt = np.array(
+            [CROP_AGRONOMIC_DATA[c]['price'] for c in target_crops],
+            dtype=float,
+        )
+        self.revenues = static_mt_yields * prices_per_mt
         self.costs = np.array([CROP_AGRONOMIC_DATA[c]['cost'] for c in target_crops])
         self.profits = self.revenues - self.costs
         self.water_reqs = np.array([CROP_AGRONOMIC_DATA[c]['water'] for c in target_crops])
@@ -86,27 +113,23 @@ class CropPortfolioProblem(ElementwiseProblem):
         )
 
     def _evaluate(self, x, out, *args, **kwargs):
-        # ---------------------------------------------------------
-        # NEW: TOP-K REPAIR OPERATOR
-        # Zero out all but the largest 'max_crops' weights
-        # ---------------------------------------------------------
-        if self.num_crops > self.max_crops:
-            # Find the threshold value of the 5th largest weight
-            threshold = np.sort(x)[-self.max_crops]
-            # Set anything below that threshold to 0.0
-            x = np.where(x >= threshold, x, 0.0)
-            
-        # Enforce sum(x) == 1.0 boundary condition by normalizing
-        sum_x = np.sum(x)
-        if sum_x > 1.0:
-            allocation_fractions = x / sum_x
-        else:
-            allocation_fractions = x
+        allocation_fractions = repair_and_normalize_allocations(
+            x, self.max_crops
+        )
             
         allocated_hectares = allocation_fractions * self.farm_area
         
         # Calculate Objectives
-        total_profit = np.sum(allocated_hectares * self.profits)
+        production_mt = allocated_hectares * (self.predicted_yields / 1000.0)
+        total_revenue = np.sum(
+            production_mt
+            * np.array(
+                [CROP_AGRONOMIC_DATA[c]['price'] for c in self.target_crops],
+                dtype=float,
+            )
+        )
+        total_crop_cost = np.sum(allocated_hectares * self.costs)
+        total_profit = total_revenue - total_crop_cost
         f1 = -total_profit
         
         total_water = np.sum(allocated_hectares * self.water_reqs)
@@ -121,41 +144,127 @@ class CropPortfolioProblem(ElementwiseProblem):
         out["F"] = [f1, f2]
         out["G"] = [g1, g2]
 
+
+def repair_and_normalize_allocations(weights, max_crops=5):
+    """Apply the optimizer's crop cap and land-fraction rule consistently."""
+    filtered = np.asarray(weights, dtype=float).copy()
+    if len(filtered) > max_crops:
+        top_indices = np.argsort(filtered)[-max_crops:]
+        capped = np.zeros_like(filtered)
+        capped[top_indices] = filtered[top_indices]
+        filtered = capped
+
+    total = float(np.sum(filtered))
+    if total > 1.0:
+        filtered /= total
+    return filtered
+
+
 # ==========================================
 # 3. ENVIRONMENT FILTERING PIPELINE
 # ==========================================
-def filter_viable_crops(df, user_input, tolerance=None, top_k=10):
+def rank_crop_suitability(df, user_input, tolerance=None, top_k=10):
     """
-    Ranks crops based on how closely they match the user's soil/weather profile.
-    Returns the top_k closest matches to guarantee the optimizer always has viable options.
+    Rank crops using the existing relative-distance score and explain each feature's contribution.
     """
+    from ml.yield_prediction import CROP_ALIASES
+
     crop_scores = []
     grouped = df.groupby('label')
     
     for crop, group in grouped:
-        distance = 0
+        distance = 0.0
+        feature_differences = {}
         for feature, val in user_input.items():
-            # Skip rainfall because the farmer has an irrigation budget
-            if feature == 'rainfall':
-                continue 
-            
+            if feature not in group.columns:
+                continue
             mean_val = group[feature].mean()
-            if pd.isna(mean_val) or mean_val == 0:
-                mean_val = 0.001  # Prevent division by zero errors
+            if pd.isna(mean_val):
+                continue
+            if mean_val == 0:
+                mean_val = 0.001
             
-            # Calculate the percentage difference from the crop's ideal mean
             pct_diff = abs(val - mean_val) / mean_val
             distance += pct_diff
-            
-        crop_scores.append((crop, distance))
-        
-    # Sort the list by lowest distance (the lowest score means it is the closest match)
-    crop_scores.sort(key=lambda x: x[1])
-    
-    # Extract just the names of the top K crops
-    viable_crops = [item[0] for item in crop_scores[:top_k]]
-    
-    return viable_crops
+            feature_differences[feature] = {
+                "dataset_mean": round(float(mean_val), 3),
+                "difference_percent": round(float(pct_diff * 100.0), 2),
+            }
+
+        supported = (
+            str(crop).strip().lower() in CROP_ALIASES
+            and str(crop) in CROP_AGRONOMIC_DATA
+        )
+        crop_scores.append({
+            "crop": str(crop),
+            "score": float(distance),
+            "feature_differences": feature_differences,
+            "supported": supported,
+        })
+
+    supported_scores = [item for item in crop_scores if item["supported"]]
+    supported_scores.sort(key=lambda item: item["score"])
+    eligible_scores = supported_scores
+
+    if tolerance is not None:
+        tolerance = float(tolerance)
+        if tolerance >= 0:
+            bounded_scores = [
+                item for item in eligible_scores
+                if item["score"] <= tolerance
+            ]
+            if bounded_scores:
+                eligible_scores = bounded_scores
+
+    selected = eligible_scores[:top_k]
+    selected_names = {item["crop"] for item in selected}
+    eligible_names = {item["crop"] for item in eligible_scores}
+    for rank, item in enumerate(supported_scores, start=1):
+        item["rank"] = rank
+        item["selected"] = item["crop"] in selected_names
+        if not item["selected"]:
+            item["exclusion_reason"] = (
+                "Outside the configured suitability tolerance."
+                if tolerance is not None
+                and tolerance >= 0
+                and item["crop"] not in eligible_names
+                else "Ranked below the shortlisted candidates."
+            )
+    for item in crop_scores:
+        if not item["supported"]:
+            item["rank"] = None
+            item["selected"] = False
+            item["exclusion_reason"] = (
+                "No matching trained-model crop category and economic data."
+            )
+
+    ordered = sorted(
+        crop_scores,
+        key=lambda item: (
+            not item["supported"],
+            item["score"] if item["supported"] else float("inf"),
+        ),
+    )
+    suitability = [
+        {
+            "crop": item["crop"],
+            "rank": item["rank"],
+            "selected": item["selected"],
+            "distance_score": round(item["score"], 4),
+            "feature_differences": item["feature_differences"],
+            "exclusion_reason": item.get("exclusion_reason"),
+        }
+        for item in ordered
+    ]
+    return [item["crop"] for item in selected], suitability
+
+
+def filter_viable_crops(df, user_input, tolerance=None, top_k=10):
+    """Return top-ranked crops supported by the model and economic data."""
+    selected, _ = rank_crop_suitability(
+        df, user_input, tolerance=tolerance, top_k=top_k
+    )
+    return selected
 
 # ==========================================
 # 4. EXECUTION PIPELINE
@@ -180,7 +289,15 @@ if __name__ == "__main__":
     selected_crops = filter_viable_crops(df, mock_user_input)
     print(f"Viable candidate crops matching regional conditions ({len(selected_crops)}): {selected_crops}\n")
     
-    problem = CropPortfolioProblem(target_crops=selected_crops)
+    farm_area = 10.0
+    water_ceiling = 75000.0
+    budget = 500000.0
+    problem = CropPortfolioProblem(
+        target_crops=selected_crops,
+        farm_area=farm_area,
+        water_ceiling=water_ceiling,
+        budget=budget,
+    )
     
     algorithm = NSGA2(
         pop_size=100,
@@ -212,7 +329,12 @@ if __name__ == "__main__":
         sorted_indices = np.argsort(pareto_profits)
         
         # Select a few distinct portfolios along the frontier to display (e.g., Min Water, Median, Max Profit)
-        display_indices = [sorted_indices[0], sorted_indices[len(sorted_indices)//2], sorted_indices[-1]]
+        water_sorted_indices = np.argsort(pareto_water)
+        display_indices = [
+            water_sorted_indices[0],
+            sorted_indices[len(sorted_indices)//2],
+            sorted_indices[-1],
+        ]
         labels = ["Eco-Water Conservative Portfolio", "Balanced Compromise Portfolio", "Maximum Profit Portfolio"]
         
         for idx, label in zip(display_indices, labels):
@@ -226,18 +348,23 @@ if __name__ == "__main__":
             print(f"------------------------------------------------------------")
             
             # Extract raw decision variable weights for this specific portfolio solution
-            raw_weights = res.X[idx]
-            sum_weights = np.sum(raw_weights)
-            
-            # Normalize to guarantee exact allocation breakdown matching the farm boundary
-            if sum_weights > 1.0:
-                fractions = filtered_weights / sum_weights
+            raw_weights = np.copy(res.X[idx])
+            if len(raw_weights) > problem.max_crops:
+                top_indices = np.argsort(raw_weights)[-problem.max_crops:]
+                filtered_weights = np.zeros_like(raw_weights)
+                filtered_weights[top_indices] = raw_weights[top_indices]
             else:
-                fractions = filtered_weights
+                filtered_weights = raw_weights
+            sum_weights = np.sum(filtered_weights)
+            fractions = (
+                filtered_weights / sum_weights
+                if sum_weights > 1.0
+                else filtered_weights
+            )
                 
             for i, crop_name in enumerate(selected_crops):
-                percentage = allocation_fractions[i] * 100
-                hectares = allocation_fractions[i] * FARM_AREA
+                percentage = fractions[i] * 100
+                hectares = fractions[i] * farm_area
                 
                 # Only display crops that receive more than a fractional threshold (e.g., > 0.1%)
                 if percentage > 0.1:
@@ -258,7 +385,7 @@ if __name__ == "__main__":
         plt.xlabel('Cumulative Water Footprint (m³)', fontsize=11)
         plt.ylabel('Regional Net Profit (INR)', fontsize=11)
         plt.grid(True, linestyle='--', alpha=0.6)
-        plt.axvline(x=WATER_CEILING, color='navy', linestyle=':', linewidth=2, label='Regional Water Ceiling Limit')
+        plt.axvline(x=water_ceiling, color='navy', linestyle=':', linewidth=2, label='Regional Water Ceiling Limit')
         plt.legend(loc='best')
         plt.savefig('pareto_frontier_metrics.png', dpi=300)
         print("\nPareto frontier metrics saved as 'pareto_frontier_metrics.png'")
