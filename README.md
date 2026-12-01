@@ -16,57 +16,48 @@ It factors in:
 
 ## ✨ Key Features
 
-- **Flask backend** serving a single-page dashboard
-- **NSGA-II multi-objective optimization** via `pymoo`
-- **Candidate crop filtering** based on local agronomic viability
-- **Portfolio allocation output** with crop area breakdowns
-- **Interactive browser UI** with presets and charts
-- **Fallback dataset handling** when `Crop_recommendation.csv` is missing
+- **Flask backend** serving a single-page dashboard (`/`, `/api/optimize`, `/predict`, `/api/scenario`)
+- **Random Forest yield prediction** (`scikit-learn==1.6.1`) replacing static yields in profit calculations
+- **NSGA-II multi-objective optimization** via `pymoo` (maximizing profit, minimizing water under area, water, budget, and 5-crop cardinality constraints)
+- **Candidate crop filtering & coverage transparency** (8 of 22 dataset crops supported, aggregate `Minor Pulses` labeling, explicit exclusion reasons)
+- **Crop-wise reliability & out-of-range warnings** backed by `model/model_metadata.json`
+- **Environmental What-If Scenario simulator** comparing baseline vs. modified climate/water inputs with Chart.js visualizations
+- **Reproducible academic notebook** (`experiments/CropMosaic_Final.ipynb`) and verification report (`FINAL_VERIFICATION.md`)
 
 ## 🔧 Requirements
 
-- Python 3.8+
+- Python 3.11 or 3.12 (required for `scikit-learn==1.6.1` compatibility with the serialized pipeline)
 - `venv` or `virtualenv`
-- Python packages:
-  - `flask`
-  - `flask-cors`
-  - `numpy`
-  - `pandas`
-  - `pymoo`
-  - `joblib`
-  - `scikit-learn==1.6.1`
+- Dependencies pinned in `requirements.txt` (`Flask`, `Flask-Cors`, `numpy`, `pandas`, `pymoo`, `joblib`, `scikit-learn==1.6.1`)
 
 ## 📦 Installation & Setup
 
-1. Open a terminal and navigate to the project folder:
-```powershell
-cd C:\Users\koppa\Downloads\CropMosaic
+1. Open a terminal in the repository root:
+```bash
+cd Crop_allocate
 ```
 
-2. Create a virtual environment:
-```powershell
-python -m venv .venv
-```
-
-3. Activate the virtual environment:
-```powershell
-.venv\Scripts\activate
-```
-
-4. Install dependencies:
-```powershell
+2. Create a Python 3.12 virtual environment and install dependencies:
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## 🚀 Running the Application
+## 🚀 Running the Application & Tests
 
 Start the Flask server:
-```powershell
-.venv\Scripts\python app.py
+```bash
+.venv/bin/python app.py          # Windows: .venv\Scripts\python app.py
 ```
 
 Open your browser at:
 - `http://localhost:8000`
+
+Run the full unit and real-model integration test suite (`21` tests):
+```bash
+MPLCONFIGDIR=/tmp/mpl .venv/bin/python -m unittest discover -s tests -v
+```
 
 ## 🌐 API Endpoints
 
@@ -113,6 +104,8 @@ CropMosaic/
 ├── experiments/
 │   └── CropMosaic_Final.ipynb  # Executed Colab notebook (outputs preserved)
 ├── Crop_recommendation.csv     # Agronomic dataset used for candidate filtering
+├── requirements.txt            # Pinned Python dependencies
+├── FINAL_VERIFICATION.md       # Measured test results and verification report
 ├── GA.py                       # Legacy PyGAD/LinearRegression script (unused by web app)
 └── README.md                   # This file
 ```
@@ -164,15 +157,11 @@ CropMosaic/
 app.run(debug=True, host='0.0.0.0', port=8000)
 ```
 
-## 🚀 Improvements
+## 🚀 Future Improvements
 
-Potential next steps:
-- add a `requirements.txt`
-- expose additional API endpoints for candidate crop statistics
-- enable budget and water constraint visual comparison
-- add persistence for saved portfolio scenarios
-- `rainfall` - Rainfall in mm (0-300)
-- `label` - Crop name (rice, maize, chickpea, kidneybeans, coffee)
+- Expand ML crop coverage and per-crop agronomic cost/water data beyond the 8 currently intersecting crops
+- Add persistence for saved portfolio scenarios and exported reports
+- Connect dynamic regional market price and input cost feeds instead of static `CROP_AGRONOMIC_DATA` averages
 
 ## 🎓 Technologies Used
 
