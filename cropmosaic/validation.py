@@ -26,6 +26,7 @@ OVERRIDE_FIELDS = {
     "water_m3_per_ha": (1, 1e6),
 }
 SEASONS = ("kharif", "rabi")
+YIELD_SOURCES = ("auto", "model")
 IRRIGATION = ("rainfed", "canal", "borewell", "drip", "other")
 
 
@@ -93,7 +94,8 @@ def optimization_request(body, default_area=None):
     """Return clean kwargs for the recommendation service."""
     errors = {}
     body = obj(body, "body", errors,
-               ("farm_id", "season", "resources", "conditions", "crops", "overrides", "seed"))
+               ("farm_id", "season", "resources", "conditions", "crops", "overrides", "seed",
+                "yield_source"))
 
     season = body.get("season")
     if season not in SEASONS:
@@ -126,12 +128,17 @@ def optimization_request(body, default_area=None):
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2**31:
         errors["seed"] = "Must be a whole number of at least 0."
 
+    yield_source = body.get("yield_source", "auto")
+    if yield_source not in YIELD_SOURCES:
+        errors["yield_source"] = "Must be 'auto' or 'model'."
+
     clean_overrides = overrides(body.get("overrides"), errors)
     if errors:
         raise ValidationError(errors)
     return {
         "season": season, "resources": resources, "conditions": conditions,
         "crops": crops, "overrides": clean_overrides, "seed": seed,
+        "yield_source": yield_source,
     }
 
 

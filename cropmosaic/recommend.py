@@ -16,6 +16,7 @@ from ml.yield_prediction import (
     predict_crop_yields,
 )
 
+from . import provenance
 from .economics import CROPS, ECONOMICS, crop_terms, revenue_per_ha
 from .validation import CONDITION_FIELDS
 
@@ -23,6 +24,9 @@ LIMITATIONS = [
     "Yields are district-level historical estimates, not a measurement of your field.",
     "The model was trained on data up to 2012 and tested on 2015-2017. Within many "
     "crops it explains little of the year-to-year variation.",
+    "Plans use the 2013-2017 median yield of the farm's district or state where "
+    "known, which was more accurate than the model in testing, and the model otherwise. "
+    "Each crop's yield_source says which.",
     "Prices are support prices and costs are all-India averages. Profit is an "
     "estimate, not a forecast.",
     "Water need per hectare is a planning assumption.",
@@ -74,8 +78,12 @@ def _rounded(value, digits=2):
     return round(float(value), digits) + 0.0
 
 
-def recommend(season, resources, conditions, crops=None, overrides=None, seed=42):
-    """`season` is 'kharif', 'rabi', or None for every crop (legacy page only)."""
+def recommend(season, resources, conditions, crops=None, overrides=None, seed=42,
+              location=None, yield_source="auto"):
+    """`season` is 'kharif', 'rabi', or None for every crop (legacy page only).
+
+    `location` ({'state', 'district'}) selects the local median yields.
+    `yield_source` is 'auto' (local median when known) or 'model'."""
     overrides = overrides or {}
     in_season = [c for c, row in CROPS.items() if season is None or row["season"] == season]
     chosen = [c for c in in_season if crops is None or c in crops]
@@ -88,7 +96,9 @@ def recommend(season, resources, conditions, crops=None, overrides=None, seed=42
     for crop in in_season:
         terms = crop_terms(crop, overrides.get(crop))
         model_crop = map_crop_name(crop)
-        per_ha = revenue_per_ha(yields[crop], terms) - terms["cost_inr_per_ha"]
+        reference = provenance.historical_reference(model_crop, location)
+        planning, source = provenance.planning_yield(yields[crop], reference, yield_source)
+        per_ha = revenue_per_ha(planning, terms) - terms["cost_inr_per_ha"]
         reliability = crop_reliability(model_crop, yields[crop])
         reason = None
         if crop not in chosen:
@@ -104,6 +114,11 @@ def recommend(season, resources, conditions, crops=None, overrides=None, seed=42
             "model_season": SEASONS[model_crop],
             "is_aggregate_category": model_crop == "Minor Pulses",
             "predicted_yield_kg_per_ha": yields[crop],
+            "yield_unit": "kg/ha",
+            "planning_yield_kg_per_ha": planning,
+            "yield_source": source,
+            "historical_reference": reference,
+            **provenance.for_crop(model_crop, yields[crop], model_hash()),
             "historical_test_mae_kg_per_ha": reliability["validation_mae_kg_per_ha"],
             "market_product": terms["market_product"],
             "price_inr_per_quintal": _rounded(terms["price_inr_per_quintal"]),
@@ -138,7 +153,14 @@ def recommend(season, resources, conditions, crops=None, overrides=None, seed=42
         for key in ("conservative", "balanced", "aggressive")
     ]
 
-    warnings = condition_warnings(conditions)
+    model_used = any(table[crop]["yield_source"] == "model" for crop in chosen)
+    # Weather, soil and fertilizer only matter where the model supplies a yield.
+    warnings = condition_warnings(conditions) if model_used else [{
+        "code": "conditions_not_used", "field": None,
+        "message": "Weather, soil and fertilizer inputs did not affect this plan: it "
+                   "uses local five-year median yields. Choose the model as the yield "
+                   "source to test them.",
+    }]
     if season is None:
         warnings.append({
             "code": "mixed_seasons", "field": None,
@@ -173,8 +195,10 @@ def recommend(season, resources, conditions, crops=None, overrides=None, seed=42
         "season": season,
         "inputs": {
             "resources": resources, "conditions": conditions,
-            "crops": crops, "overrides": overrides,
+            "crops": crops, "overrides": overrides, "location": location,
+            "yield_source": yield_source,
         },
+        "model": provenance.model_info(model_hash()),
         "algorithm": result.metadata,
         "economics_version": ECONOMICS["version"],
         "feasible_solution_count": len(front),
@@ -197,7 +221,7 @@ def _strategy(key, index, result, chosen, table, resources, overrides):
         if hectares <= 0:
             continue
         terms = crop_terms(crop, overrides.get(crop))
-        yield_kg = table[crop]["predicted_yield_kg_per_ha"]
+        yield_kg = table[crop]["planning_yield_kg_per_ha"]
         production_t = yield_kg * hectares / 1000.0
         row = {
             "area_ha": hectares,
@@ -214,7 +238,9 @@ def _strategy(key, index, result, chosen, table, resources, overrides):
             "crop": crop,
             "area_ha": _rounded(hectares, 4),
             "share_pct": _rounded(share * 100, 4),
-            "predicted_yield_kg_per_ha": yield_kg,
+            "predicted_yield_kg_per_ha": table[crop]["predicted_yield_kg_per_ha"],
+            "planning_yield_kg_per_ha": yield_kg,
+            "yield_source": table[crop]["yield_source"],
             "production_t": _rounded(production_t, 4),
             "market_product": terms["market_product"],
             "market_quantity_t": _rounded(

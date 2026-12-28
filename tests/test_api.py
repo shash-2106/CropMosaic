@@ -82,6 +82,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(run["algorithm"]["name"], "NSGA-II")
         self.assertEqual(run["algorithm"]["generations"], 150)
         self.assertEqual(run["inputs"]["resources"]["area_ha"], 10)
+        self.assertEqual(run["inputs"]["yield_source"], "auto")
+        # "Tumakuru" is not the dataset's spelling, so the state median applies.
+        self.assertEqual({c["yield_source"] for c in run["crops"]}, {"state_median"})
         self.assertEqual([s["key"] for s in run["strategies"]],
                          ["conservative", "balanced", "aggressive"])
 
@@ -202,6 +205,8 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(client.get("/api/v1/optimization-runs?limit=1000").status_code, 422)
         response = self.optimize(client, farm["id"], season="summer", seed=1.5)
         self.assertEqual(set(response.get_json()["error"]["fields"]), {"season", "seed"})
+        response = self.optimize(client, farm["id"], yield_source="national")
+        self.assertEqual(set(response.get_json()["error"]["fields"]), {"yield_source"})
         self.assertEqual(self.optimize(client, None).status_code, 422)
         run = self.optimize(client, farm["id"]).get_json()["run"]
         url = "/api/v1/optimization-runs/{}/scenarios".format(run["run_id"])

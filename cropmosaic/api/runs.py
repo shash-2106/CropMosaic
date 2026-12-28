@@ -63,8 +63,10 @@ def optimize():
     with web.db() as session:
         farm = owned_farm(session, body["farm_id"])
         farm_id, area = farm.id, round(sum(p.area_ha for p in farm.plots), 4)
+        location = {"state": farm.state, "district": farm.district}
     clean = validation.optimization_request(body, default_area=area)
-    payload = recommend.recommend(**clean)   # slow step, outside any transaction
+    # slow step, outside any transaction
+    payload = recommend.recommend(**clean, location=location)
     with web.db() as session:
         data = _save(session, owned_farm(session, farm_id), payload)
     return jsonify({"run": data}), 201
@@ -148,10 +150,13 @@ def create_scenario(run_id):
         "conditions": {**inputs["conditions"], **changes["conditions"]},
         "overrides": merged_overrides,
         "seed": baseline["algorithm"]["seed"],
+        # Runs saved before this setting existed were built on the model.
+        "yield_source": inputs.get("yield_source", "model"),
     }
     if inputs["crops"] is not None:
         request_body["crops"] = inputs["crops"]
-    payload = recommend.recommend(**validation.optimization_request(request_body))
+    payload = recommend.recommend(**validation.optimization_request(request_body),
+                                  location=inputs.get("location"))
 
     with web.db() as session:
         # Scenarios remain available even after the farm has been deleted.

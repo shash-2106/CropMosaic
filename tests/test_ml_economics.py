@@ -86,7 +86,7 @@ class EconomicsTests(unittest.TestCase):
             for r in rows:
                 crop = yields[r["crop"]]
                 self.assertAlmostEqual(r["production_t"],
-                                       r["predicted_yield_kg_per_ha"] * r["area_ha"] / 1000, 2)
+                                       r["planning_yield_kg_per_ha"] * r["area_ha"] / 1000, 2)
                 self.assertAlmostEqual(
                     r["revenue_inr"],
                     r["market_quantity_t"] * 10 * r["price_inr_per_quintal"], delta=10)

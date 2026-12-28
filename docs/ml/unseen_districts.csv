@@ -1,0 +1,6 @@
+method,n,mae,rmse,r2,bias
+Random Forest (deployed),10828,578.5315,1028.4341,0.6629,-272.4025
+State-crop five-year mean (other districts),10828,449.4568,841.8242,0.7741,-64.0098
+State-crop five-year median (other districts),10828,454.0354,888.8512,0.7482,-95.8020
+Crop mean,10828,677.9744,1165.0219,0.5674,-409.2782
+Global mean,10828,1068.2640,1810.4372,-0.0447,-374.3011

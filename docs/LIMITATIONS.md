@@ -4,7 +4,12 @@
 - District averages, trained on 1981-2012 data. Not a field diagnosis.
 - Moong, urad and lentil share one prediction.
 - Rainfall and several other inputs barely move some crops' predictions.
-- Not retrained or re-evaluated in this work; reported error figures are the original ones.
+- **Less accurate than a district's five-year median yield**, for every application crop ([ml/MODEL.md](ml/MODEL.md)). Plans therefore use local medians, and the model only where there is no local history.
+- Under local medians, weather, soil and fertilizer inputs do not change the plan.
+- The medians cover 2013-2017.
+- The dataset has records that look like errors (Tumkur cotton, 2016). The median limits their effect on plans but does not remove them, and they remain in the model's training data.
+- Prediction intervals are wide and cover less than their nominal level.
+- The historical reference matches district names by the dataset's spellings only.
 - The metadata labels its per-crop errors "validation", though they match the test split.
 
 **Economics**

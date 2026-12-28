@@ -25,6 +25,7 @@ def call(method, path, body=None):
 
 
 def show(run):
+    print("  yields from:", ", ".join(sorted({c["yield_source"] for c in run["crops"]})))
     print("  status:", run["status"], "| front:", run["feasible_solution_count"],
           "plans |", run["algorithm"]["runtime_ms"], "ms")
     for strategy in run["strategies"]:
@@ -42,7 +43,8 @@ print("1. Registered")
 call("POST", "/auth/logout", {})
 csrf = call("POST", "/auth/login", {"email": email, "password": password})["csrf_token"]
 print("2. Logged in")
-farm = call("POST", "/farms", {"name": "Demo farm", "plots": [{"area_ha": 10}]})["farm"]
+farm = call("POST", "/farms", {"name": "Demo farm", "state": "Karnataka", "district": "Tumkur",
+             "plots": [{"area_ha": 10}]})["farm"]
 print("3. Created a", farm["total_area_ha"], "ha farm")
 run = call("POST", "/optimize", {
     "farm_id": farm["id"], "season": "kharif",

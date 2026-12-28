@@ -93,11 +93,25 @@ Crop keys: `rice`, `maize`, `cotton`, `pigeonpeas`, `mungbean`, `blackgram` (kha
   "crops": ["rice", "maize", "mungbean"],
   "overrides": {"rice": {"price_inr_per_quintal": 2600, "cost_inr_per_ha": 60000,
                          "water_m3_per_ha": 11000}},
-  "seed": 42
+  "seed": 42,
+  "yield_source": "auto"
 }
 ```
 
-`resources.area_ha` defaults to the farm's total plot area. `crops`, `overrides` and `seed` are optional.
+`resources.area_ha` defaults to the farm's total plot area. `crops`, `overrides`, `seed` and `yield_source` are optional.
+
+#### Which yield the plan uses
+
+| `yield_source` | Yield used for each crop |
+|---|---|
+| `auto` (default) | District 2013-2017 median; else state median; else the model |
+| `model` | Always the model |
+
+Every crop and allocation says what happened: `planning_yield_kg_per_ha` is the figure used for production, revenue and profit, and `yield_source` is `district_median`, `state_median` or `model`. `predicted_yield_kg_per_ha` is **always the model's figure**, shown for comparison. Show the planning yield as the main number.
+
+**Under medians, `conditions` do not change the plan**; the run carries a `conditions_not_used` warning. For a weather or soil what-if, create a run with `yield_source: "model"` and make scenarios from it. Scenarios keep their baseline's setting.
+
+Set the farm's `state` and `district` using the dataset's spellings (for example `Karnataka`, `Tumkur`), or plans fall back to the state median or the model.
 
 #### What the conditions mean
 
@@ -122,7 +136,11 @@ Values outside the allowed range are rejected (422). Values outside the trained 
   "status": "completed",
   "season": "kharif",
   "economics_version": "2026-12-28",
-  "inputs": {"resources": {}, "conditions": {}, "crops": [], "overrides": {}},
+  "inputs": {"resources": {}, "conditions": {}, "crops": [], "overrides": {},
+             "location": {"state": "Karnataka", "district": "Tumkur"}, "yield_source": "auto"},
+  "model": {"name": "…", "version": "c787805ef49c", "trained_on": "2026-12-01 16:57:51",
+            "training_years": "1981-2012", "predicts": "district average yield",
+            "yield_unit": "kg/ha", "evaluation": "docs/ml/EVALUATION.md"},
   "algorithm": {"name": "NSGA-II", "library": "pymoo 0.6.2", "population_size": 100,
                 "generations": 150, "seed": 42, "runtime_ms": 900, "max_crops": 5,
                 "objectives": ["maximize profit_inr", "minimize water_m3"],
@@ -135,7 +153,8 @@ Values outside the allowed range are rejected (422). Values outside the trained 
     "totals": {"revenue_inr": 0, "cost_inr": 0, "profit_inr": 0, "water_m3": 0,
                "planted_area_ha": 0, "fallow_area_ha": 0, "production_t": 0},
     "allocations": [{"crop": "rice", "area_ha": 0, "share_pct": 0,
-                     "predicted_yield_kg_per_ha": 0, "production_t": 0,
+                     "predicted_yield_kg_per_ha": 0, "planning_yield_kg_per_ha": 0,
+                     "yield_source": "district_median", "production_t": 0,
                      "market_product": "paddy", "market_quantity_t": 0,
                      "price_inr_per_quintal": 0, "revenue_inr": 0, "cost_inr": 0,
                      "profit_inr": 0, "water_m3": 0}],
@@ -146,7 +165,17 @@ Values outside the allowed range are rejected (422). Values outside the trained 
   }],
   "crops": [{"crop": "rice", "display_name": "Rice", "eligible": true, "reason": null,
              "model_category": "Rice", "model_season": "Kharif", "is_aggregate_category": false,
-             "predicted_yield_kg_per_ha": 0, "historical_test_mae_kg_per_ha": 568.76,
+             "predicted_yield_kg_per_ha": 0, "yield_unit": "kg/ha",
+             "planning_yield_kg_per_ha": 0, "yield_source": "district_median",
+             "historical_reference": {"yield_kg_per_ha": 0, "level": "district",
+                                      "area": "Tumkur, Karnataka", "period": "2013-2017",
+                                      "observations": 5},
+             "prediction_interval": {"lower_kg_per_ha": 0, "upper_kg_per_ha": 0,
+                                     "nominal_coverage": 0.8, "test_coverage": 0.737},
+             "model_test_error": {"mae_kg_per_ha": 568.8, "bias_kg_per_ha": -334.0,
+                                  "r2": 0.39, "five_year_median_mae_kg_per_ha": 340.0,
+                                  "observations": 756, "test_years": "2015-2017"},
+             "historical_test_mae_kg_per_ha": 568.76,
              "market_product": "paddy", "price_inr_per_quintal": 2441, "cost_inr_per_ha": 0,
              "water_m3_per_ha": 12000, "profit_per_ha_inr": 0}],
   "warnings": [{"code": "…", "message": "…", "field": null}],
@@ -155,6 +184,14 @@ Values outside the allowed range are rejected (422). Values outside the trained 
 ```
 
 `strategies` is always three items in the order `conservative`, `balanced`, `aggressive`. Two may share a `solution_id` when the front is very small; a `strategies_not_distinct` warning says so.
+
+**Yield provenance** (runs saved earlier do not have these fields):
+
+- `historical_reference` is the 2013-2017 median for the farm's district. `level` says whether it fell back to `state` or `national`; show that. Matching uses the dataset's spellings (for example `Tumkur`, not `Tumakuru`). A `district` or `state` figure is what `auto` plans on; a `national` one is for comparison only.
+- `prediction_interval` and `model_test_error` describe the **model's** prediction, not the planning yield.
+- `prediction_interval` aims for 80% but covered only `test_coverage` of 2015-2017 cases. Show the measured figure, not "80% confidence".
+- `model_test_error` compares the model with the five-year median on the same test rows. The median was more accurate for every application crop.
+- Any of the three may be `null`.
 
 `status`:
 
