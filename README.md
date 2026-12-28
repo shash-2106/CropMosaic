@@ -22,6 +22,7 @@ It factors in:
 - **Candidate crop filtering & coverage transparency** (8 of 22 dataset crops supported, aggregate `Minor Pulses` labeling, explicit exclusion reasons)
 - **Crop-wise reliability & out-of-range warnings** backed by `model/model_metadata.json`
 - **Environmental What-If Scenario simulator** comparing baseline vs. modified climate/water inputs with Chart.js visualizations
+- **Responsive CropMosaic frontend** with browser-local farm profiles and optimization history, strategy trade-off charts, resource-limit utilization, and crop-wise portfolio details
 - **Reproducible academic notebook** (`experiments/CropMosaic_Final.ipynb`) and verification report (`FINAL_VERIFICATION.md`)
 
 ## 🔧 Requirements
@@ -112,10 +113,12 @@ CropMosaic/
 
 ## 🧭 How to Use
 
-1. Enter values for soil nutrients, climate, and resource constraints.
-2. Click **Run Optimization Search**.
-3. Review the recommended portfolios and crop allocations.
-4. Use the preset buttons for quick arid, tropical, or temperate scenarios.
+1. Create a farm profile and enter measured land, water, budget, soil, and climate values. Example soil and climate values are labeled as defaults; they are not district measurements.
+2. Click **Run optimization**. The browser displays a waiting state while the synchronous API request runs; generation-by-generation progress is not currently exposed.
+3. Compare the returned conservative, balanced, and aggressive plans, inspect crop allocations and resource use, and reopen saved runs from browser-local history.
+4. Use **What-if** to compare supported rainfall, temperature, humidity, and water changes. A budget change reruns optimization. Crop-price overrides are not supported.
+
+Farm profiles and run history are stored in the current browser's local storage; they are not synchronized to the backend or shared across devices. The `/api/optimize` response contains three named strategies, not the complete NSGA-II non-dominated population. Accordingly, the UI chart plots those returned strategies and does not claim to show the full Pareto front. Optimization, yield, and economic values are model-based estimates and should be checked against local agronomic advice.
 
 ## 🛠️ Notes, Model Performance & Limitations
 
