@@ -1,0 +1,86 @@
+{
+  "version": "2026-12-28",
+  "cost_basis": "cost_per_ha = official cost per quintal x all-India reference yield in market-product terms. It is fixed per hectare and does not move with the predicted yield.",
+  "sources": {
+    "kharif_prices": {
+      "title": "PIB, Cabinet approves MSP for Kharif crops, marketing season 2026-27 (13 May 2026), release 2260617",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2260617",
+      "retrieved_copy": "https://caionline.in/uploads/cards/doc/Press_Release_Page_Press_Information_Bureau.pdf"
+    },
+    "rabi_prices": {
+      "title": "DD News, Cabinet approves MSP hike for Rabi crops, marketing season 2027-28 (30 September 2026)",
+      "url": "https://ddnews.gov.in/en/cabinet-approves-msp-hike-for-all-rabi-crops-for-2027-28-marketing-season/"
+    },
+    "yields": {
+      "title": "Agricultural Statistics at a Glance 2024-25, DA&FW (Table 2.1 normal estimates and Table 2.27)",
+      "url": "https://nccd.gov.in/uploads/Agricultural_Statisitcs_at_a_Glance_2024_25_11da3cd37d.pdf"
+    }
+  },
+  "assumptions": [
+    "Revenue is valued at the Minimum Support Price. Market prices differ and procurement at MSP is not guaranteed.",
+    "Official cost is all paid-out costs plus family labour (A2+FL). Land rent and interest on own capital are not included.",
+    "The model's rice yield is taken to be milled rice and converted to paddy at 0.67. This is inferred from ICRISAT documentation.",
+    "The model's cotton yield is taken to be lint and converted to seed cotton at a 0.34 ginning outturn.",
+    "Water need per hectare is an unsourced planning assumption. Replace it with local values where known.",
+    "The water limit is water you can supply. Rainfall is not credited against crop water need.",
+    "By-products such as straw and cotton seed oil are not valued separately."
+  ],
+  "crops": {
+    "rice": {
+      "display_name": "Rice", "season": "kharif", "market_product": "paddy",
+      "product_per_model_yield": 1.4925373, "price_inr_per_quintal": 2441,
+      "official_cost_inr_per_quintal": 1627, "reference_model_yield_kg_per_ha": 2732,
+      "reference_note": "Normal estimate, kharif rice", "water_m3_per_ha": 12000,
+      "price_source": "kharif_prices"
+    },
+    "maize": {
+      "display_name": "Maize", "season": "kharif", "market_product": "maize grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 2410,
+      "official_cost_inr_per_quintal": 1544, "reference_model_yield_kg_per_ha": 2847,
+      "reference_note": "Normal estimate, kharif maize", "water_m3_per_ha": 5000,
+      "price_source": "kharif_prices"
+    },
+    "cotton": {
+      "display_name": "Cotton", "season": "kharif", "market_product": "seed cotton (medium staple)",
+      "product_per_model_yield": 2.9411765, "price_inr_per_quintal": 8267,
+      "official_cost_inr_per_quintal": 5511, "reference_model_yield_kg_per_ha": 440,
+      "reference_note": "Normal estimate, cotton lint", "water_m3_per_ha": 7000,
+      "price_source": "kharif_prices"
+    },
+    "pigeonpeas": {
+      "display_name": "Pigeonpea (tur)", "season": "kharif", "market_product": "tur grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 8450,
+      "official_cost_inr_per_quintal": 5496, "reference_model_yield_kg_per_ha": 852,
+      "reference_note": "Normal estimate, tur", "water_m3_per_ha": 4000,
+      "price_source": "kharif_prices"
+    },
+    "mungbean": {
+      "display_name": "Mungbean (moong)", "season": "kharif", "market_product": "moong grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 8780,
+      "official_cost_inr_per_quintal": 5438, "reference_model_yield_kg_per_ha": 457,
+      "reference_note": "Mean of kharif moong 2020-21 to 2024-25", "water_m3_per_ha": 2500,
+      "price_source": "kharif_prices"
+    },
+    "blackgram": {
+      "display_name": "Blackgram (urad)", "season": "kharif", "market_product": "urad grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 8200,
+      "official_cost_inr_per_quintal": 5418, "reference_model_yield_kg_per_ha": 554,
+      "reference_note": "Mean of kharif urad 2020-21 to 2024-25", "water_m3_per_ha": 2500,
+      "price_source": "kharif_prices"
+    },
+    "chickpea": {
+      "display_name": "Chickpea (gram)", "season": "rabi", "market_product": "gram grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 5958,
+      "official_cost_inr_per_quintal": 3751, "reference_model_yield_kg_per_ha": 1199,
+      "reference_note": "Normal estimate, gram", "water_m3_per_ha": 2500,
+      "price_source": "rabi_prices"
+    },
+    "lentil": {
+      "display_name": "Lentil (masur)", "season": "rabi", "market_product": "lentil grain",
+      "product_per_model_yield": 1.0, "price_inr_per_quintal": 7390,
+      "official_cost_inr_per_quintal": 3854, "reference_model_yield_kg_per_ha": 974,
+      "reference_note": "Mean of lentil 2020-21 to 2024-25", "water_m3_per_ha": 2000,
+      "price_source": "rabi_prices"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+*
+!app.py
+!portfolio_optimization.py
+!requirements.lock
+!gunicorn.conf.py
+!alembic.ini
+!index.html
+!favicon.png
+!cropmosaic/**
+!ml/**
+!model/**
+!config/**
+!migrations/**
+**/__pycache__
+**/*.pyc

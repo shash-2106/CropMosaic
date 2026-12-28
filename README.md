@@ -28,11 +28,11 @@ It factors in:
 
 - Python 3.11 or 3.12 (required for `scikit-learn==1.6.1` compatibility with the serialized pipeline)
 - `venv` or `virtualenv`
-- Dependencies pinned in `requirements.txt` (`Flask`, `Flask-Cors`, `numpy`, `pandas`, `pymoo`, `joblib`, `scikit-learn==1.6.1`)
+- Dependencies listed in `requirements.txt` (`Flask`, `Flask-Cors`, `numpy`, `pandas`, `pymoo`, `joblib`; `scikit-learn==1.6.1` is pinned for model compatibility)
 
 ## 📦 Installation & Setup
 
-1. Open a terminal in the repository root:
+1. Open a terminal in the repository root (this folder is named `Crop_allocate` in the workspace):
 ```bash
 cd Crop_allocate
 ```
@@ -43,6 +43,8 @@ python3.12 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+> Note: The yield pipeline is loaded once when the Flask process starts. If `model/yield_prediction_pipeline.pkl` cannot be loaded (missing file or incompatible scikit-learn version), the API will fail to start instead of falling back to static yields.
 
 ## 🚀 Running the Application & Tests
 
@@ -64,9 +66,11 @@ MPLCONFIGDIR=/tmp/mpl .venv/bin/python -m unittest discover -s tests -v
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/` | GET | Serve the web dashboard |
-| `/api/optimize` | POST | Run crop portfolio optimization |
-| `/predict` | POST | Run ML yield prediction and crop portfolio optimization |
+| `/api/optimize` | POST | Run crop portfolio optimization (returns a frontend-friendly `portfolios` map plus prediction metadata) |
+| `/predict` | POST | Run ML yield prediction and crop portfolio optimization (returns the same core result under `strategies`) |
 | `/api/scenario` | POST | Independently optimize baseline and changed environmental inputs, then compare them |
+
+`/api/optimize` and `/predict` use the same optimization pipeline and validation rules; they mainly differ in response shape for the dashboard vs. programmatic use.
 
 ### Example request
 ```bash
@@ -89,8 +93,7 @@ curl -X POST http://localhost:8000/api/optimize \
 ## 📁 Project Structure
 
 ```
-CropMosaic/
-├── .venv/                      # Python 3.12 virtual environment (scikit-learn==1.6.1)
+Crop_allocate/                  # Workspace/repo root
 ├── app.py                      # Flask API and optimization server
 ├── index.html                  # Frontend dashboard (Chart.js)
 ├── portfolio_optimization.py   # NSGA-II crop portfolio problem definition
@@ -104,11 +107,17 @@ CropMosaic/
 ├── experiments/
 │   └── CropMosaic_Final.ipynb  # Executed Colab notebook (outputs preserved)
 ├── Crop_recommendation.csv     # Agronomic dataset used for candidate filtering
-├── requirements.txt            # Pinned Python dependencies
+├── requirements.txt            # Python dependencies (scikit-learn pinned)
 ├── FINAL_VERIFICATION.md       # Measured test results and verification report
+├── mermaid.js                  # Mermaid diagram source for system architecture
+├── favicon.png                 # Dashboard favicon
+├── pareto_frontier_metrics.png # Pareto/frontier visualization artifact
+├── package-lock.json           # Lockfile present in repo (frontend is otherwise static)
 ├── GA.py                       # Legacy PyGAD/LinearRegression script (unused by web app)
 └── README.md                   # This file
 ```
+
+Local/generated folders such as `.venv/` and `__pycache__/` may also exist but are not source assets.
 
 ## 🧭 How to Use
 
@@ -116,10 +125,11 @@ CropMosaic/
 2. Click **Run Optimization Search**.
 3. Review the recommended portfolios and crop allocations.
 4. Use the preset buttons for quick arid, tropical, or temperate scenarios.
+5. (Optional) Use the **Environmental What-If Scenario** panel to compare baseline vs. modified rainfall/temperature/humidity/water inputs.
 
 ## 🛠️ Notes, Model Performance & Limitations
 
-- **NSGA-II Configuration (`app.py`):** `pop_size=80`, `n_gen=150`, `FloatRandomSampling()`, `SBX(prob=0.9, eta=15)`, `PolynomialMutation(prob=1/n_var, eta=20)`, `eliminate_duplicates=True`, `seed=42`, `max_crops=5`. Objectives minimize `-total_profit` and `total_water` subject to `total_water <= water_limit`, `total_cost <= budget`, and `sum(land_fractions) <= 1.0`.
+- **NSGA-II Configuration (`app.py` / `portfolio_optimization.py`):** `pop_size=80`, `n_gen=150`, `FloatRandomSampling()`, `SBX(prob=0.9, eta=15)`, `PolynomialMutation(prob=1/n_var, eta=20)`, `eliminate_duplicates=True`, `seed=42`, `max_crops=5`. Objectives minimize `-total_profit` and `total_water`. Constraints enforce `total_water <= water_limit` and `total_cost <= budget`; allocations are also repaired/normalized so the portfolio uses at most 5 crops and `sum(land_fractions) <= 1.0`.
 - **Yield Model (`model/yield_prediction_pipeline.pkl`):** `RandomForestRegressor` (`n_estimators=100`, `max_depth=15`, `min_samples_leaf=2`, `random_state=42`) with `OneHotEncoder` on `Crop` and `Season` (`scikit-learn==1.6.1`).
   - **2013–2014 Validation:** MAE `496.91 kg/ha`, RMSE `843.68 kg/ha`, R² `0.7734`.
   - **2015–2017 Held-out Test:** MAE `542.99 kg/ha`, RMSE `966.59 kg/ha`, R² `0.7022`.
@@ -127,6 +137,7 @@ CropMosaic/
 - **Units:** ML yield is predicted in `kg/ha` and converted to `tonnes/ha` (`/ 1000.0`) before multiplying by crop prices (`INR/MT`). Cultivation costs (`INR/ha`) and water requirements (`m³/ha`) are static regional estimates from `CROP_AGRONOMIC_DATA`.
 - **Reliability & Range Warnings:** `feature_ranges` (1981–2012 training min/max), `crop_validation_metrics` (21 crops from the 2015–2017 held-out test split), and `minimum_crop_validation_observations: 30` are populated in `model/model_metadata.json`, activating `input_range_warnings()` and `crop_reliability()` (`<=20%`, `20–50%`, `>50%` relative-MAE bands).
 - **What-If Scenarios:** `/api/scenario` independently re-optimizes baseline and modified inputs (`rainfall`, `temperature`, `humidity`, `water_limit`/`water_availability`) without mutating shared state. Model-based estimates do not constitute real-world agricultural validation.
+- **Runtime behavior:** The model is loaded once at process startup (no request-time reload or static-yield fallback). If `Crop_recommendation.csv` is missing, the app still starts with a synthetic fallback for candidate filtering, but suitability results are less realistic.
 - **Legacy Code:** `GA.py` is an older PyGAD + LinearRegression prototype retained for reference only and is not used by the Flask application.
 
 ### Scenario request
