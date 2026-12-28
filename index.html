@@ -410,6 +410,7 @@
 
         <section class="view" id="view-results">
           <div class="eyebrow">NSGA-II portfolio results</div><h1>Explore the trade-off.</h1><p class="intro" id="resultIntro">Returned strategies plotted by their estimated water use and profit.</p>
+          <div class="callout warning" id="resultNotice" role="status" style="margin-bottom:8px;font-size:12px" hidden></div>
           <div class="callout warning">The three named strategies are picked from the trade-off plans the search found (grey points). A search result is not a proven optimum, and profit is an estimate, not a forecast.</div>
           <div class="section-heading"><div><h2>Strategy comparison</h2><p>Select a point or strategy to inspect its allocation and economics.</p></div></div>
           <div class="workspace">
@@ -857,11 +858,22 @@
     chartInstances[id].destroy();
     delete chartInstances[id];
   }
+  function noPlantingReason(run) {
+    if (!run || run.status === "completed") return "";
+    if (run.status === "no_feasible_planting") return `Nothing can be planted because ${Number(run.payload.water_limit) === 0 ? "the water limit" : "the budget"} is zero.`;
+    const names = run.result.crops.filter(crop => crop.reason !== "Not selected.").map(crop => crop.display_name).join(" and ");
+    return `Planting is not advised: ${run.season} crops here (${names}) are expected to lose money at these values, so every plan is zero. Try the other season under Farm setup.`;
+  }
   function drawPareto(result, chartId, emptyId) {
     const portfolios = portfoliosOf(result);
-    const points = Object.entries(portfolios).map(([key, details]) => ({ x: Number(details.water), y: Number(details.profit), key })).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
+    const reason = result ? noPlantingReason(activeRun) : "";
+    const points = reason ? [] : Object.entries(portfolios).map(([key, details]) => ({ x: Number(details.water), y: Number(details.profit), key })).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
     const empty = $(emptyId);
-    if (empty) empty.style.display = points.length ? "none" : "grid";
+    if (empty) {
+      empty.style.display = points.length ? "none" : "grid";
+      empty.dataset.initial = empty.dataset.initial || empty.innerHTML;
+      empty.innerHTML = reason ? "<strong>No plan to plot</strong>Nothing is planted in this run." : empty.dataset.initial;
+    }
     if (!points.length) destroyChart(chartId);
     const canvas = $(chartId);
     if (!canvas || !points.length || typeof Chart === "undefined") return;
@@ -1122,7 +1134,7 @@
       return;
     }
     const farm = activeRun.farm || {};
-    $("frontSubtitle").textContent = `${farm.name || "Farm"} · Three returned feasible strategies · estimates only`;
+    $("frontSubtitle").textContent = noPlantingReason(activeRun) || `${farm.name || "Farm"} · Three returned feasible strategies · estimates only`;
     $("frontRunLabel").textContent = new Date(activeRun.createdAt).toLocaleDateString();
     renderStrategyChoices("strategyChoices", result);
     const selected = selectedPortfolio(result);
@@ -1181,6 +1193,9 @@
   function renderResultView() {
     const result = activeResult();
     const strategies = result && portfoliosOf(result) || {};
+    const reason = result ? noPlantingReason(activeRun) : "";
+    $("resultNotice").textContent = reason;
+    $("resultNotice").hidden = !reason;
     if (!result) {
       $("resultIntro").textContent = "No active optimization run. Submit farm conditions to see results.";
       $("resultStrategyChoices").innerHTML = '<div class="empty">Run an optimization from Farm setup.</div>';
