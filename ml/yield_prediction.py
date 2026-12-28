@@ -76,19 +76,19 @@ def load_model_metadata():
 MODEL_METADATA = load_model_metadata()
 
 
-def _crop_season_mapping():
-    mapping = {}
-    raw_mapping = MODEL_METADATA.get("crop_season_mapping", {})
-    if not isinstance(raw_mapping, dict):
-        return mapping
-    for metadata_crop, season in raw_mapping.items():
-        key = str(metadata_crop).strip().lower()
-        model_crop = CROP_ALIASES.get(key, str(metadata_crop).strip())
-        mapping[model_crop] = str(season)
-    return mapping
-
-
-SEASONS = _crop_season_mapping()
+# Season labels the pipeline was trained with. They come from the dataset's
+# build script (sid09008mane/crop-yield, build_dataset.py), not from local
+# farming calendars: the model only knows these combinations.
+TRAINING_SEASONS = {
+    "Rice": "Kharif", "Wheat": "Rabi", "Sorghum (Kharif)": "Kharif",
+    "Sorghum (Rabi)": "Rabi", "Pearl Millet": "Kharif", "Maize": "Kharif",
+    "Finger Millet": "Kharif", "Barley": "Rabi", "Chickpea": "Rabi",
+    "Pigeonpea": "Kharif", "Minor Pulses": "Whole Year", "Groundnut": "Kharif",
+    "Sesamum": "Kharif", "Rapeseed & Mustard": "Rabi", "Safflower": "Rabi",
+    "Castor": "Kharif", "Linseed": "Rabi", "Sunflower": "Whole Year",
+    "Soybean": "Kharif", "Sugarcane": "Whole Year", "Cotton": "Kharif",
+}
+SEASONS = TRAINING_SEASONS
 
 
 class YieldModelError(RuntimeError):
@@ -114,6 +114,11 @@ def load_yield_pipeline():
             "Use scikit-learn 1.6.1 or re-export the model with the installed "
             "scikit-learn version. Original error: {}".format(exc)
         ) from exc
+
+    # One thread per prediction: the web server handles concurrency.
+    regressor = getattr(pipeline, "named_steps", {}).get("regressor")
+    if regressor is not None and hasattr(regressor, "n_jobs"):
+        regressor.n_jobs = 1
 
     feature_names_attr = getattr(pipeline, "feature_names_in_", None)
     if feature_names_attr is None:

@@ -1,0 +1,28 @@
+# Local production-like stack. Set POSTGRES_PASSWORD in .env first.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cropmosaic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: cropmosaic
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cropmosaic"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://cropmosaic:${POSTGRES_PASSWORD}@db:5432/cropmosaic
+      # Plain HTTP on localhost only. Remove this line behind HTTPS.
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  dbdata:

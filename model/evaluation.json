@@ -1,0 +1,450 @@
+{
+ "model_sha256": "c787805ef49c48fb29ac3695bf5efd8d4e9b38589b5535e01d198b099ffd250a",
+ "data_sha256": "a7c614a0465f0082660c398ccbbca64c8360137dbb205c458fb1f0900fe3b9ec",
+ "test_years": "2015-2017",
+ "calibration_years": "2013-2014",
+ "unit": "kg/ha",
+ "crops": {
+  "Barley": {
+   "test_n": 362,
+   "mae": 762.0,
+   "bias": -575.7,
+   "r2": -0.031,
+   "five_year_median_mae": 507.7,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 968.0,
+     "observed_coverage": 0.671,
+     "calibration_n": 289,
+     "test_n": 362
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1186.8,
+     "observed_coverage": 0.773,
+     "calibration_n": 289,
+     "test_n": 362
+    }
+   }
+  },
+  "Castor": {
+   "test_n": 316,
+   "mae": 393.8,
+   "bias": -83.8,
+   "r2": 0.317,
+   "five_year_median_mae": 204.2,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 442.5,
+     "observed_coverage": 0.674,
+     "calibration_n": 209,
+     "test_n": 316
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 722.0,
+     "observed_coverage": 0.845,
+     "calibration_n": 209,
+     "test_n": 316
+    }
+   }
+  },
+  "Chickpea": {
+   "test_n": 735,
+   "mae": 341.2,
+   "bias": -174.3,
+   "r2": -0.152,
+   "five_year_median_mae": 259.2,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 482.4,
+     "observed_coverage": 0.759,
+     "calibration_n": 502,
+     "test_n": 735
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 627.5,
+     "observed_coverage": 0.871,
+     "calibration_n": 502,
+     "test_n": 735
+    }
+   }
+  },
+  "Cotton": {
+   "test_n": 414,
+   "mae": 245.6,
+   "bias": -116.7,
+   "r2": -0.047,
+   "five_year_median_mae": 204.9,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 222.0,
+     "observed_coverage": 0.693,
+     "calibration_n": 263,
+     "test_n": 414
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 278.5,
+     "observed_coverage": 0.792,
+     "calibration_n": 263,
+     "test_n": 414
+    }
+   }
+  },
+  "Finger Millet": {
+   "test_n": 254,
+   "mae": 447.0,
+   "bias": -150.7,
+   "r2": 0.07,
+   "five_year_median_mae": 284.4,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 728.8,
+     "observed_coverage": 0.846,
+     "calibration_n": 181,
+     "test_n": 254
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1201.4,
+     "observed_coverage": 0.925,
+     "calibration_n": 181,
+     "test_n": 254
+    }
+   }
+  },
+  "Groundnut": {
+   "test_n": 625,
+   "mae": 574.5,
+   "bias": -378.8,
+   "r2": -0.19,
+   "five_year_median_mae": 302.9,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 836.9,
+     "observed_coverage": 0.754,
+     "calibration_n": 445,
+     "test_n": 625
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1106.1,
+     "observed_coverage": 0.869,
+     "calibration_n": 445,
+     "test_n": 625
+    }
+   }
+  },
+  "Linseed": {
+   "test_n": 312,
+   "mae": 239.4,
+   "bias": -108.6,
+   "r2": 0.146,
+   "five_year_median_mae": 203.8,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 286.7,
+     "observed_coverage": 0.708,
+     "calibration_n": 234,
+     "test_n": 312
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 425.2,
+     "observed_coverage": 0.91,
+     "calibration_n": 234,
+     "test_n": 312
+    }
+   }
+  },
+  "Maize": {
+   "test_n": 763,
+   "mae": 1032.3,
+   "bias": -707.7,
+   "r2": 0.201,
+   "five_year_median_mae": 682.9,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 1430.0,
+     "observed_coverage": 0.763,
+     "calibration_n": 544,
+     "test_n": 763
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 2270.8,
+     "observed_coverage": 0.907,
+     "calibration_n": 544,
+     "test_n": 763
+    }
+   }
+  },
+  "Minor Pulses": {
+   "test_n": 833,
+   "mae": 356.4,
+   "bias": -246.9,
+   "r2": 0.014,
+   "five_year_median_mae": 279.3,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 340.9,
+     "observed_coverage": 0.786,
+     "calibration_n": 501,
+     "test_n": 833
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 520.4,
+     "observed_coverage": 0.894,
+     "calibration_n": 501,
+     "test_n": 833
+    }
+   }
+  },
+  "Pearl Millet": {
+   "test_n": 464,
+   "mae": 570.9,
+   "bias": -299.2,
+   "r2": -0.013,
+   "five_year_median_mae": 314.7,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 916.0,
+     "observed_coverage": 0.808,
+     "calibration_n": 354,
+     "test_n": 464
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1184.3,
+     "observed_coverage": 0.879,
+     "calibration_n": 354,
+     "test_n": 464
+    }
+   }
+  },
+  "Pigeonpea": {
+   "test_n": 685,
+   "mae": 344.1,
+   "bias": -175.2,
+   "r2": -0.093,
+   "five_year_median_mae": 267.4,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 479.0,
+     "observed_coverage": 0.758,
+     "calibration_n": 492,
+     "test_n": 685
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 654.4,
+     "observed_coverage": 0.872,
+     "calibration_n": 492,
+     "test_n": 685
+    }
+   }
+  },
+  "Rapeseed & Mustard": {
+   "test_n": 659,
+   "mae": 370.6,
+   "bias": -132.5,
+   "r2": 0.135,
+   "five_year_median_mae": 177.1,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 503.9,
+     "observed_coverage": 0.701,
+     "calibration_n": 443,
+     "test_n": 659
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 628.8,
+     "observed_coverage": 0.824,
+     "calibration_n": 443,
+     "test_n": 659
+    }
+   }
+  },
+  "Rice": {
+   "test_n": 756,
+   "mae": 568.8,
+   "bias": -333.8,
+   "r2": 0.393,
+   "five_year_median_mae": 348.4,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 795.7,
+     "observed_coverage": 0.737,
+     "calibration_n": 547,
+     "test_n": 756
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1141.1,
+     "observed_coverage": 0.899,
+     "calibration_n": 547,
+     "test_n": 756
+    }
+   }
+  },
+  "Safflower": {
+   "test_n": 150,
+   "mae": 266.1,
+   "bias": 20.3,
+   "r2": 0.017,
+   "five_year_median_mae": 231.7,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 386.8,
+     "observed_coverage": 0.773,
+     "calibration_n": 89,
+     "test_n": 150
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 479.4,
+     "observed_coverage": 0.913,
+     "calibration_n": 89,
+     "test_n": 150
+    }
+   }
+  },
+  "Sesamum": {
+   "test_n": 711,
+   "mae": 159.0,
+   "bias": -74.3,
+   "r2": 0.233,
+   "five_year_median_mae": 114.7,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 218.5,
+     "observed_coverage": 0.768,
+     "calibration_n": 479,
+     "test_n": 711
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 308.4,
+     "observed_coverage": 0.872,
+     "calibration_n": 479,
+     "test_n": 711
+    }
+   }
+  },
+  "Sorghum (Kharif)": {
+   "test_n": 499,
+   "mae": 451.0,
+   "bias": -111.0,
+   "r2": 0.023,
+   "five_year_median_mae": 334.8,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 610.0,
+     "observed_coverage": 0.774,
+     "calibration_n": 367,
+     "test_n": 499
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 869.9,
+     "observed_coverage": 0.858,
+     "calibration_n": 367,
+     "test_n": 499
+    }
+   }
+  },
+  "Sorghum (Rabi)": {
+   "test_n": 201,
+   "mae": 514.8,
+   "bias": -69.4,
+   "r2": 0.11,
+   "five_year_median_mae": 372.9,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 941.8,
+     "observed_coverage": 0.891,
+     "calibration_n": 141,
+     "test_n": 201
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1751.9,
+     "observed_coverage": 0.95,
+     "calibration_n": 141,
+     "test_n": 201
+    }
+   }
+  },
+  "Soybean": {
+   "test_n": 369,
+   "mae": 345.1,
+   "bias": 18.0,
+   "r2": 0.065,
+   "five_year_median_mae": 353.8,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 570.3,
+     "observed_coverage": 0.832,
+     "calibration_n": 256,
+     "test_n": 369
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 747.5,
+     "observed_coverage": 0.919,
+     "calibration_n": 256,
+     "test_n": 369
+    }
+   }
+  },
+  "Sugarcane": {
+   "test_n": 629,
+   "mae": 1772.8,
+   "bias": -797.5,
+   "r2": 0.081,
+   "five_year_median_mae": 1391.0,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 2325.2,
+     "observed_coverage": 0.746,
+     "calibration_n": 486,
+     "test_n": 629
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 3519.4,
+     "observed_coverage": 0.882,
+     "calibration_n": 486,
+     "test_n": 629
+    }
+   }
+  },
+  "Sunflower": {
+   "test_n": 377,
+   "mae": 397.4,
+   "bias": -84.3,
+   "r2": 0.054,
+   "five_year_median_mae": 250.6,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 558.2,
+     "observed_coverage": 0.729,
+     "calibration_n": 232,
+     "test_n": 377
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 641.2,
+     "observed_coverage": 0.804,
+     "calibration_n": 232,
+     "test_n": 377
+    }
+   }
+  },
+  "Wheat": {
+   "test_n": 714,
+   "mae": 625.2,
+   "bias": -408.3,
+   "r2": 0.519,
+   "five_year_median_mae": 349.8,
+   "intervals": {
+    "0.8": {
+     "half_width_kg_per_ha": 999.5,
+     "observed_coverage": 0.787,
+     "calibration_n": 499,
+     "test_n": 714
+    },
+    "0.9": {
+     "half_width_kg_per_ha": 1250.9,
+     "observed_coverage": 0.892,
+     "calibration_n": 499,
+     "test_n": 714
+    }
+   }
+  }
+ }
+}

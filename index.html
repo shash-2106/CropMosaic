@@ -63,7 +63,7 @@
     main { min-width: 0; }
     .eyebrow { color: #72816e; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
     h1, h2, h3, p { margin-top: 0; }
-    h1 { margin: 7px 0 9px; font: 800 clamp(27px, 3vw, 37px)/1.16 Manrope, sans-serif; letter-spacing: -1.7px; }
+    h1 { margin: 7px 0 9px; font: 800 clamp(27px, 3vw, 37px)/1.16 Manrope, sans-serif; letter-spacing: -1.7px; overflow-wrap: anywhere; }
     .intro { max-width: 640px; margin-bottom: 22px; color: var(--muted); font-size: 13px; line-height: 1.65; }
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 39px; padding: 0 15px; color: white; border: 1px solid var(--green); border-radius: 7px; background: var(--green); font-size: 11px; font-weight: 700; transition: .15s ease; }
     .button:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); transform: translateY(-1px); }
@@ -139,7 +139,7 @@
     .crop-row { display: grid; grid-template-columns: minmax(96px, 1.1fr) minmax(80px, 2fr) 63px 80px; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f2ed; }
     .crop-row:last-child { border-bottom: 0; }
     .crop-name { font-size: 11px; font-weight: 700; text-transform: capitalize; }
-    .crop-name small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; }
+    .crop-name small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; text-transform: none; }
     .bar-track { height: 7px; overflow: hidden; border-radius: 99px; background: #edf0e9; }
     .bar-fill { height: 100%; border-radius: inherit; background: #76a47b; }
     .crop-area, .crop-profit { text-align: right; font-size: 10px; }
@@ -156,6 +156,7 @@
     .run-list { overflow: hidden; }
     .run-row { display: grid; grid-template-columns: minmax(130px, 1.2fr) minmax(100px, 1fr) 90px 110px auto; gap: 10px; align-items: center; padding: 13px 15px; border-bottom: 1px solid #edf0ea; }
     .run-row:last-child { border-bottom: 0; }
+    .run-row > div { min-width: 0; overflow-wrap: anywhere; }
     .run-name { font-size: 11px; font-weight: 700; }
     .run-sub { margin-top: 4px; color: var(--muted); font-size: 9px; }
     .run-metric { color: #39483e; font-size: 10px; }
@@ -200,11 +201,18 @@
     .scenario-delta span { display: block; color: var(--muted); font-size: 9px; }
     .scenario-delta strong { display: block; margin-top: 4px; font-size: 12px; }
     footer { padding: 17px 0; color: #929b93; border-top: 1px solid var(--line); font-size: 9px; line-height: 1.6; }
+    [hidden] { display: none !important; }
+    .auth-panel { max-width: 420px; }
+    .auth-panel .field { margin-bottom: 13px; }
+    .signed-out .layout { display: block; }
+    .signed-out aside { display: none; }
     @media (max-width: 1050px) {
       .shell { padding: 0 24px; }
       .layout { grid-template-columns: 175px minmax(0, 1fr); gap: 24px; }
       .workspace { grid-template-columns: minmax(0, 1.5fr) minmax(210px, .8fr); }
       .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .run-row { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)) auto; }
+      .run-row .button { white-space: nowrap; }
     }
     @media (max-width: 760px) {
       .shell { padding: 0 16px; }
@@ -233,9 +241,11 @@
       .scenario-charts { grid-template-columns: minmax(0, 1fr); }
       .strategy-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
       .strategy-panel h3, .strategy-panel > p, .strategy-detail { grid-column: 1 / -1; }
-      .strategy-choice { margin: 0; padding: 9px 7px; }
+      #strategyChoices, #resultStrategyChoices { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      #strategyChoices > .empty, #resultStrategyChoices > .empty { grid-column: 1 / -1; }
+      .strategy-choice { min-width: 0; margin: 0; padding: 9px 7px; overflow-wrap: anywhere; }
       .strategy-choice-top { display: block; }
-      .strategy-choice .value { margin-top: 6px; text-align: left; }
+      .strategy-choice .value { display: block; margin-top: 6px; text-align: left; }
       .strategy-choice small { font-size: 8px; }
       .run-row { grid-template-columns: minmax(0, 1fr) minmax(85px, .7fr) auto; gap: 6px; }
       .run-row .run-water, .run-row .run-area { display: none; }
@@ -271,19 +281,22 @@
     @media (max-width: 520px) {
       .strategy-pie-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    @media (max-width: 360px) {
+      #strategyChoices, #resultStrategyChoices { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
+  <div class="shell signed-out" id="shell">
     <header class="topbar">
       <a class="brand" href="#dashboard" aria-label="CropMosaic home">
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 4.5c-7.2.1-12 2.4-12 7.1a4.2 4.2 0 0 0 4.2 4.2c4.8 0 7.1-4.8 7.8-11.3Z" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c2.4-4.1 5.2-6.7 9.7-9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         CropMosaic
       </a>
-      <div class="top-actions"><span class="status-dot">Optimization workspace</span><span class="avatar" aria-label="Farm workspace">CM</span></div>
+      <div class="top-actions"><span class="status-dot">Optimization workspace</span><span class="avatar" id="avatar" aria-label="Farm workspace">CM</span><button class="button quiet small" type="button" id="signOutButton" hidden>Sign out</button></div>
     </header>
     <div class="layout">
       <aside aria-label="Main navigation">
@@ -304,11 +317,25 @@
         <div class="sidebar-note"><strong>Plan with trade-offs in view</strong><p>Compare the returned low-water, compromise and high-profit portfolios against your farm's resource limits.</p></div>
       </aside>
       <main>
-        <section class="view active" id="view-dashboard">
+        <section class="view" id="view-auth">
+          <div class="eyebrow">Your account</div><h1 id="authTitle">Sign in.</h1>
+          <p class="intro">Farms and optimization runs are saved to your CropMosaic account.</p>
+          <div class="panel form-panel auth-panel">
+            <form id="authForm">
+              <div class="field" id="authNameField" hidden><label for="authName">Your name</label><input id="authName" autocomplete="name" maxlength="100"></div>
+              <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" maxlength="254" required></div>
+              <div class="field"><label for="authPassword">Password <small id="authPasswordHint" hidden>10 or more characters</small></label><input id="authPassword" type="password" autocomplete="current-password" maxlength="128" required></div>
+              <div class="form-actions"><button class="button" type="submit" id="authSubmit">Sign in</button><button class="button quiet" type="button" id="authToggle">Create an account</button></div>
+              <div id="authError" aria-live="assertive"></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-dashboard">
           <div class="hero"><div><div class="eyebrow">Farm planning · <span id="todayLabel"></span></div><h1>Make every hectare<br>work harder.</h1><p class="intro">Find a crop portfolio that balances water use and estimated profit—based on your farm conditions, not a one-size-fits-all recommendation.</p></div><button class="button" type="button" data-go="configure"><span aria-hidden="true">＋</span> New optimization</button></div>
           <div class="metrics-strip" aria-label="Workspace overview">
-            <div class="metric"><div><span class="metric-label">Farm profiles</span><span class="metric-caption">Saved in this browser</span></div><strong class="metric-value" id="farmCount">0</strong></div>
-            <div class="metric"><div><span class="metric-label">Optimization runs</span><span class="metric-caption">Saved locally for this browser</span></div><strong class="metric-value" id="runCount">0</strong></div>
+            <div class="metric"><div><span class="metric-label">Farm profiles</span><span class="metric-caption">Saved to your account</span></div><strong class="metric-value" id="farmCount">0</strong></div>
+            <div class="metric"><div><span class="metric-label">Optimization runs</span><span class="metric-caption">Saved to your account</span></div><strong class="metric-value" id="runCount">0</strong></div>
             <div class="metric"><div><span class="metric-label">Latest estimated profit</span><span class="metric-caption" id="latestRunCaption">Run an optimization to get started</span></div><strong class="metric-value" id="latestProfit">—</strong></div>
           </div>
           <div class="section-heading"><div><h2>Portfolio trade-off</h2><p id="frontSubtitle">Run an optimization to explore the returned strategies.</p></div><span class="eyebrow" id="frontRunLabel">NO ACTIVE RUN</span></div>
@@ -336,43 +363,46 @@
             </div>
           </section>
           <section class="section">
-            <div class="section-heading"><div><h2>Recent runs</h2><p>Your saved plans are stored on this device.</p></div><a href="#history" data-go="history">See all runs&nbsp; →</a></div>
+            <div class="section-heading"><div><h2>Recent runs</h2><p>Plans saved to your account.</p></div><a href="#history" data-go="history">See all runs&nbsp; →</a></div>
             <div class="panel run-list" id="recentRuns"><div class="empty"><strong>No saved runs yet</strong>Configure your farm and run the optimizer to create your first plan.</div></div>
           </section>
         </section>
 
         <section class="view" id="view-configure">
           <div class="eyebrow">Farm profile · optimization inputs</div><h1 id="configTitle">Set up your farm.</h1>
-          <p class="intro">Enter farm-specific conditions. District and season are saved as profile context; the current optimizer uses the measured soil, climate and resource inputs below.</p>
+          <p class="intro">Enter farm-specific conditions. State and district choose the local yield history. Season chooses which crops are considered.</p>
           <div class="panel form-panel">
             <form id="farmForm">
               <h3 class="form-section-title">Farm details</h3>
               <div class="form-grid">
-                <div class="field"><label for="farmName">Farm name</label><input id="farmName" name="farmName" required maxlength="70" placeholder="e.g. Green Valley Farm"></div>
-                <div class="field"><label for="district">District <small>Profile detail</small></label><input id="district" name="district" maxlength="70" placeholder="e.g. Nashik"></div>
-                <div class="field"><label for="season">Growing season <small>Profile detail</small></label><select id="season" name="season"><option value="Kharif">Kharif</option><option value="Rabi">Rabi</option><option value="Zaid">Zaid</option><option value="Year-round">Year-round</option></select></div>
+                <div class="field"><label for="farmName">Farm name</label><input id="farmName" name="farmName" required maxlength="100" placeholder="e.g. Green Valley Farm"></div>
+                <div class="field"><label for="farmState">State</label><input id="farmState" name="state" required maxlength="100" placeholder="e.g. Karnataka"></div>
+                <div class="field"><label for="district">District</label><input id="district" name="district" required maxlength="100" placeholder="e.g. Tumkur" aria-describedby="districtNote"><p class="field-note" id="districtNote">Use the yield dataset's spelling (Tumkur, not Tumakuru)</p></div>
+                <div class="field"><label for="season">Growing season</label><select id="season" name="season"><option value="kharif">Kharif</option><option value="rabi">Rabi</option></select></div>
+                <div class="field"><label for="irrigation">Irrigation</label><select id="irrigation" name="irrigation" required><option value="">Choose…</option><option value="rainfed">Rainfed</option><option value="canal">Canal</option><option value="borewell">Borewell</option><option value="drip">Drip</option><option value="other">Other</option></select></div>
+                <div class="field"><label for="yieldSource">Yield basis</label><select id="yieldSource" name="yieldSource" aria-describedby="yieldNote"><option value="auto">Local five-year median</option><option value="model">Prediction model</option></select><p class="field-note" id="yieldNote">Weather, soil and fertilizer only change model-based plans</p></div>
               </div>
               <h3 class="form-section-title">Land &amp; resources</h3>
               <div class="form-grid">
-                <div class="field"><label for="farmArea">Total land area <small>ha</small></label><input id="farmArea" name="farmArea" type="number" min="0.01" step="any" required><p class="field-note">Farm measurement</p></div>
+                <div class="field"><label for="farmArea">Total land area <small>ha</small></label><input id="farmArea" name="farmArea" type="number" min="0.01" step="any" required><p class="field-note" id="areaNote">Farm measurement</p></div>
                 <div class="field"><label for="waterLimit">Available water <small>m³ / season</small></label><input id="waterLimit" name="waterLimit" type="number" min="0.01" step="any" required><p class="field-note">Farm measurement</p></div>
                 <div class="field"><label for="budget">Available budget <small>₹</small></label><input id="budget" name="budget" type="number" min="0.01" step="any" required><p class="field-note">Farm estimate</p></div>
               </div>
-              <h3 class="form-section-title">Soil &amp; local climate</h3>
-              <p class="callout">Values below start with example defaults, not verified district averages. Replace them with farm soil-test and local weather data for a site-specific estimate.</p>
+              <h3 class="form-section-title">Fertilizer, soil &amp; yearly climate</h3>
+              <p class="callout">Values below start with example defaults, not verified district averages, except rainfall: enter the total for a year. Fertilizer means the amount you apply per hectare, not a soil test. Climate values are yearly figures.</p>
               <div class="form-grid" style="margin-top:13px">
-                <div class="field"><label for="nitrogen">Nitrogen (N) <small>kg/ha</small></label><input id="nitrogen" type="number" min="0" step="any" required><p class="field-note">Example default · soil test preferred</p></div>
-                <div class="field"><label for="phosphorus">Phosphorus (P) <small>kg/ha</small></label><input id="phosphorus" type="number" min="0" step="any" required><p class="field-note">Example default · soil test preferred</p></div>
-                <div class="field"><label for="potassium">Potassium (K) <small>kg/ha</small></label><input id="potassium" type="number" min="0" step="any" required><p class="field-note">Example default · soil test preferred</p></div>
-                <div class="field"><label for="temperature">Temperature <small>°C</small></label><input id="temperature" type="number" min="0" step="any" required><p class="field-note">Example default · local data preferred</p></div>
-                <div class="field"><label for="humidity">Relative humidity <small>%</small></label><input id="humidity" type="number" min="0" step="any" required><p class="field-note">Example default · local data preferred</p></div>
-                <div class="field"><label for="ph">Soil pH</label><input id="ph" type="number" min="0" max="14" step="any" required><p class="field-note">Example default · soil test preferred</p></div>
-                <div class="field"><label for="rainfall">Rainfall <small>mm / season</small></label><input id="rainfall" type="number" min="0" step="any" required><p class="field-note">Example default · local data preferred</p></div>
+                <div class="field"><label for="nitrogen">Fertilizer N applied <small>kg/ha</small></label><input id="nitrogen" type="number" min="0" max="500" step="any" required><p class="field-note">Example default</p></div>
+                <div class="field"><label for="phosphorus">Fertilizer P₂O₅ applied <small>kg/ha</small></label><input id="phosphorus" type="number" min="0" max="500" step="any" required><p class="field-note">Example default</p></div>
+                <div class="field"><label for="potassium">Fertilizer K₂O applied <small>kg/ha</small></label><input id="potassium" type="number" min="0" max="500" step="any" required><p class="field-note">Example default</p></div>
+                <div class="field"><label for="temperature">Mean annual temperature <small>°C</small></label><input id="temperature" type="number" min="-10" max="50" step="any" required><p class="field-note">Example default · local data preferred</p></div>
+                <div class="field"><label for="humidity">Mean annual humidity <small>%</small></label><input id="humidity" type="number" min="0" max="100" step="any" required><p class="field-note">Example default · local data preferred</p></div>
+                <div class="field"><label for="ph">Soil pH</label><input id="ph" type="number" min="3" max="10" step="any" required><p class="field-note">Example default · soil test preferred</p></div>
+                <div class="field"><label for="rainfall">Rainfall <small>mm / year</small></label><input id="rainfall" type="number" min="0" max="12000" step="any" required aria-describedby="rainfallNote"><p class="field-note" id="rainfallNote">Annual total · local data preferred</p></div>
               </div>
               <h3 class="form-section-title">Crop candidates</h3>
-              <p class="callout">The optimizer filters candidates using its supported crop data and your soil/climate profile. It currently does not accept a manually selected crop list or farm-specific price overrides.</p>
+              <p class="callout">All supported crops for the chosen season are considered. Crop choice and price overrides are not yet available on this screen.</p>
               <div class="form-actions"><button class="button" type="submit" id="runButton">Run optimization&nbsp; →</button><button class="button secondary" type="button" id="saveFarmButton">Save farm profile</button><span class="form-message" id="formMessage" role="status"></span></div>
-              <div class="progress-state" id="progressState" role="status" aria-live="polite"><div class="progress-top"><span id="progressTitle">Optimizing crop portfolios…</span><span>Waiting for server</span></div><div class="progress-track"><span></span></div><p class="field-note">The current API returns results when optimization finishes; it does not expose generation-by-generation progress or runtime metrics.</p></div>
+              <div class="progress-state" id="progressState" role="status" aria-live="polite"><div class="progress-top"><span id="progressTitle">Optimizing crop portfolios…</span><span>Waiting for server</span></div><div class="progress-track"><span></span></div><p class="field-note">The server returns results when optimization finishes; it does not expose generation-by-generation progress or runtime metrics.</p></div>
               <div id="formError" aria-live="assertive"></div>
             </form>
           </div>
@@ -380,27 +410,27 @@
 
         <section class="view" id="view-results">
           <div class="eyebrow">NSGA-II portfolio results</div><h1>Explore the trade-off.</h1><p class="intro" id="resultIntro">Returned strategies plotted by their estimated water use and profit.</p>
-          <div class="callout warning">This API returns three named feasible strategies—not the full non-dominated population. The chart shows only those returned solutions and must not be interpreted as the complete Pareto front. Optimization runs synchronously; generation progress is not provided.</div>
+          <div class="callout warning">The three named strategies are picked from the trade-off plans the search found (grey points). A search result is not a proven optimum, and profit is an estimate, not a forecast.</div>
           <div class="section-heading"><div><h2>Strategy comparison</h2><p>Select a point or strategy to inspect its allocation and economics.</p></div></div>
           <div class="workspace">
-            <section class="panel chart-panel"><div class="panel-top"><div><h3>Estimated profit vs. water consumption</h3><p>One marker per returned strategy</p></div></div><div class="chart-wrap"><canvas id="resultsChart" role="img" aria-label="Strategy trade-off chart"></canvas><div class="empty" id="resultsChartEmpty"><strong>No optimization results yet</strong>Run an optimization from Farm setup.</div></div><div class="chart-legend"><span class="legend-item"><i class="legend-dot" style="background:#6684a0"></i>Conservative</span><span class="legend-item"><i class="legend-dot" style="background:#83a767"></i>Balanced</span><span class="legend-item"><i class="legend-dot" style="background:#d17846"></i>Aggressive</span></div></section>
+            <section class="panel chart-panel"><div class="panel-top"><div><h3>Estimated profit vs. water consumption</h3><p>One marker per returned strategy</p></div></div><div class="chart-wrap"><canvas id="resultsChart" role="img" aria-label="Strategy trade-off chart"></canvas><div class="empty" id="resultsChartEmpty"><strong>No optimization results yet</strong>Run an optimization from Farm setup.</div></div><div class="chart-legend"><span class="legend-item"><i class="legend-dot" style="background:#6684a0"></i>Conservative</span><span class="legend-item"><i class="legend-dot" style="background:#83a767"></i>Balanced</span><span class="legend-item"><i class="legend-dot" style="background:#d17846"></i>Aggressive</span><span class="legend-item"><i class="legend-dot" style="background:#c3cbc0"></i>Other plans</span></div></section>
             <section class="panel strategy-panel"><h3>Strategies</h3><p>Choose the portfolio that best fits your priorities.</p><div id="resultStrategyChoices"><div class="empty">No results yet.</div></div><div class="strategy-detail" id="resultStrategyDetail"></div></section>
           </div>
           <section class="section"><div class="section-heading"><div><h2>Crop mix by strategy</h2><p>Each chart shows the share of total farm area assigned to each crop; unused land is shown as unallocated.</p></div></div><div class="strategy-pie-grid" id="strategyAllocationCharts"><div class="empty strategy-pie-empty"><strong>Crop mix charts appear after an optimization</strong>Each returned strategy will have its own allocation pie chart.</div></div></section>
           <section class="section"><div class="section-heading"><div><h2>Economics &amp; resource use</h2><p>Estimates for the selected portfolio.</p></div></div><div class="panel table-panel"><table><thead><tr><th>Measure</th><th>Conservative</th><th>Balanced</th><th>Aggressive</th></tr></thead><tbody id="comparisonTable"><tr><td colspan="4" class="empty">Optimization results will appear here.</td></tr></tbody></table></div></section>
           <section class="section"><div class="section-heading"><div><h2>Crop allocation detail</h2><p id="detailTableSubtitle">Per-crop predicted yield, production, revenue, cost and water.</p></div></div><div class="panel table-panel"><table><thead><tr><th>Crop</th><th>Area</th><th>Yield</th><th>Production</th><th>Revenue</th><th>Costs</th><th>Profit</th><th>Water</th></tr></thead><tbody id="cropTable"><tr><td colspan="8" class="empty">Run an optimization to view crop details.</td></tr></tbody></table></div></section>
-          <section class="section"><div class="section-heading"><div><h2>Candidate crop notes</h2><p>Suitability and prediction caveats from the API.</p></div></div><div id="resultWarnings"></div><div class="panel allocation-panel"><div class="allocation-bars" id="candidateList"><div class="empty">Candidate information will appear with results.</div></div></div></section>
+          <section class="section"><div class="section-heading"><div><h2>Candidate crop notes</h2><p>Yield basis and caveats for each crop in this season.</p></div></div><div id="resultWarnings"></div><div class="panel allocation-panel"><div class="allocation-bars" id="candidateList"><div class="empty">Candidate information will appear with results.</div></div></div></section>
         </section>
 
         <section class="view" id="view-scenario">
           <div class="eyebrow">Scenario planning</div><h1>Test a different season.</h1>
-          <p class="intro">Change resource or climate assumptions and rerun. Supported climate/water overrides use the comparison endpoint; budget changes rerun the optimizer independently. Both are model-based estimates.</p>
+          <p class="intro">Change resource or climate assumptions and compare with the open run. Each comparison is saved to your run history.</p>
           <div class="panel form-panel">
-            <div class="callout">The current scenario endpoint supports rainfall, temperature, humidity and water. Budget can be changed through a second optimization request. Crop price overrides are not supported by the backend and are intentionally not simulated.</div>
+            <div class="callout" id="scenarioCallout">You can change water, budget and yearly climate. The season, location and yield basis stay as in the baseline run.</div>
             <h3 class="form-section-title">Scenario inputs</h3>
             <div class="form-grid" style="margin-top:13px">
-              <div class="field"><label for="scenarioRain">Rainfall <small>mm</small></label><input id="scenarioRain" type="number" min="0" step="any"></div>
-              <div class="field"><label for="scenarioTemp">Temperature <small>°C</small></label><input id="scenarioTemp" type="number" min="0" step="any"></div>
+              <div class="field"><label for="scenarioRain">Rainfall <small>mm / year</small></label><input id="scenarioRain" type="number" min="0" step="any"></div>
+              <div class="field"><label for="scenarioTemp">Mean annual temperature <small>°C</small></label><input id="scenarioTemp" type="number" min="-10" step="any"></div>
               <div class="field"><label for="scenarioHumidity">Humidity <small>%</small></label><input id="scenarioHumidity" type="number" min="0" step="any"></div>
               <div class="field"><label for="scenarioWater">Available water <small>m³</small></label><input id="scenarioWater" type="number" min="0.01" step="any"></div>
               <div class="field"><label for="scenarioBudget">Available budget <small>₹</small></label><input id="scenarioBudget" type="number" min="0.01" step="any"></div>
@@ -427,7 +457,8 @@
         </section>
 
         <section class="view" id="view-history">
-          <div class="eyebrow">Saved locally in this browser</div><h1>Your optimization history.</h1><p class="intro">Reopen a saved result to inspect its strategies. Farm profiles and run history are stored in this browser only; they are not synchronized to a server.</p>
+          <div class="eyebrow">Saved to your account</div><h1>Your optimization history.</h1><p class="intro">Reopen a saved result to inspect its strategies.</p>
+          <div class="callout" id="legacyNote" hidden>Farms and runs saved in this browser before accounts were added are not shown here. They have not been deleted or uploaded.</div>
           <div class="section-heading"><div><h2>Compare saved runs</h2><p>Compare saved optimizer outputs and the input conditions used for each run.</p></div></div>
           <div class="panel">
             <div class="history-compare-controls">
@@ -440,7 +471,7 @@
           <div class="section-heading"><div><h2>Saved runs</h2><p>Open any run to review the inputs and returned strategies.</p></div></div>
           <div class="panel run-list" id="historyRuns"><div class="empty"><strong>No saved runs yet</strong>Completed runs will be listed here.</div></div>
         </section>
-        <footer>CropMosaic estimates are model outputs, not agronomic guarantees. Verify assumptions with local agricultural expertise before making planting or investment decisions. Farm profiles and history remain in this browser.</footer>
+        <footer>CropMosaic estimates are model outputs, not agronomic guarantees. Verify assumptions with local agricultural expertise before making planting or investment decisions. Farm profiles and history are saved to your account.</footer>
       </main>
     </div>
   </div>
@@ -449,9 +480,9 @@
   "use strict";
   const STORE_KEY = "cropmosaic.workspace.v1";
   const strategyMeta = {
-    conservative: { label: "Conservative", subtitle: "Minimum water use", color: "#6684a0" },
+    conservative: { label: "Conservative", subtitle: "Lower water use", color: "#6684a0" },
     balanced: { label: "Balanced", subtitle: "Compromise portfolio", color: "#83a767" },
-    aggressive: { label: "Aggressive", subtitle: "Maximum estimated profit", color: "#d17846" }
+    aggressive: { label: "Aggressive", subtitle: "Higher estimated profit", color: "#d17846" }
   };
   const cropColors = {
     rice: "#2fbf71",
@@ -464,14 +495,22 @@
     chickpea: "#f39c12",
     unallocated: "#e3e8df"
   };
-  const defaultInputs = { N: 45, P: 40, K: 35, temperature: 26.5, humidity: 70, ph: 6.5, rainfall: 110, farm_area: 10, water_limit: 75000, budget: 500000 };
+  const defaultInputs = { N: 45, P: 40, K: 35, temperature: 26.5, humidity: 70, ph: 6.5, rainfall: "", farm_area: 10, water_limit: 75000, budget: 500000 };
   const inputIds = { farm_area: "farmArea", water_limit: "waterLimit", budget: "budget", N: "nitrogen", P: "phosphorus", K: "potassium", temperature: "temperature", humidity: "humidity", ph: "ph", rainfall: "rainfall" };
   const chartInstances = {};
-  let state = loadState();
+  let state = emptyState();
+  let account = 0; // bumps on every sign-in and sign-out, so late responses are dropped
+  let registering = false;
+  let openRequest = 0;
+  const runCache = new Map();
+  // Placeholder markup restored on sign-out, so nothing from one account is left for the next.
+  const accountContent = ["formError", "formMessage", "runComparison", "compareRunA", "compareRunB", "scenarioComparison", "scenarioTable", "scenarioCropTable", "comparisonTable", "cropTable", "detailTableSubtitle", "candidateList", "resultWarnings", "resultStrategyDetail", "allocationSubtitle", "selectedStrategyLabel", "scenarioStatus", "configTitle", "resultIntro", "activeFarmLocation"];
+  let placeholders = null;
   let activeRun = null;
   let selectedStrategy = "balanced";
   let scenarioResult = null;
   let scenarioInputsRunId = null;
+  let scenarioRequest = 0;
   const $ = id => document.getElementById(id);
   const nfmt = (value, digits = 0) => {
     const number = Number(value);
@@ -481,18 +520,11 @@
   const signedMoney = value => `${Number(value) > 0 ? "+" : Number(value) < 0 ? "−" : ""}${money(Math.abs(Number(value)))}`;
   const percentOf = (value, limit) => Number.isFinite(Number(value)) && Number(limit) > 0 ? Number(value) / Number(limit) * 100 : null;
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-  function loadState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-      return { farms: Array.isArray(saved.farms) ? saved.farms : [], runs: Array.isArray(saved.runs) ? saved.runs : [], activeFarmId: saved.activeFarmId || null };
-    } catch (error) {
-      console.warn("Could not read saved CropMosaic workspace.", error);
-      return { farms: [], runs: [], activeFarmId: null };
-    }
-  }
+  function emptyState() { return { user: null, csrf: null, farms: [], runs: [], total: 0, activeFarmId: null }; }
   function saveState() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-    catch (error) { showMessage("formMessage", "Browser storage is unavailable; this change will not persist."); console.error("Could not save CropMosaic workspace.", error); }
+    if (!state.user) return;
+    try { localStorage.setItem(`cropmosaic.activeFarm.${state.user.id}`, state.activeFarmId || ""); }
+    catch (error) { console.warn("Could not remember the active farm.", error); }
   }
   function activeFarm() { return state.farms.find(farm => farm.id === state.activeFarmId) || null; }
   function currentPayload() {
@@ -503,21 +535,48 @@
   function currentProfile() {
     return {
       name: $("farmName").value.trim(),
+      state: $("farmState").value.trim(),
       district: $("district").value.trim(),
       season: $("season").value,
+      irrigation: $("irrigation").value,
+      yieldSource: $("yieldSource").value,
       inputs: currentPayload()
     };
   }
-  function putProfile(profile) {
-    $("farmName").value = profile.name || "";
-    $("district").value = profile.district || "";
-    $("season").value = profile.season || "Kharif";
-    const inputs = { ...defaultInputs, ...(profile.inputs || {}) };
+  function putProfile(farm, run) {
+    const plots = farm && farm.plots || [];
+    $("farmName").value = farm && farm.name || "";
+    $("farmState").value = farm && farm.state || "";
+    $("district").value = farm && farm.district || "";
+    $("season").value = run && run.season || "kharif";
+    $("yieldSource").value = run && run.yieldSource || "auto";
+    const irrigation = new Set(plots.map(plot => plot.irrigation));
+    $("irrigation").value = irrigation.size === 1 ? plots[0].irrigation : "";
+    const several = plots.length > 1; // never collapse a multi-plot farm into one plot
+    $("irrigation").disabled = several;
+    $("farmArea").readOnly = several;
+    $("areaNote").textContent = several ? `Total of ${plots.length} plots` : "Farm measurement";
+    const inputs = { ...defaultInputs, ...(run && run.payload || {}) };
+    if (farm) inputs.farm_area = farm.total_area_ha;
     for (const [key, id] of Object.entries(inputIds)) $(id).value = inputs[key];
-    $("configTitle").textContent = profile.name ? `Update ${profile.name}.` : "Set up your farm.";
+    $("configTitle").textContent = farm ? `Update ${farm.name}.` : "Set up your farm.";
+  }
+  async function loadFarmForm() {
+    const farm = activeFarm();
+    putProfile(farm);
+    const latest = farm && state.runs.find(item => item.farm_id === farm.id);
+    if (!latest) return;
+    try {
+      const run = await fetchRun(latest.run_id);
+      if (activeFarm() === farm) putProfile(farm, run);
+    } catch (error) {
+      if (!error.stale) showMessage("formMessage", `Could not load the last inputs for this farm. ${error.message}`);
+    }
   }
   function showMessage(id, text) { $(id).textContent = text; }
   function setView(view) {
+    if (!state.user) view = "auth";
+    $("shell").classList.toggle("signed-out", !state.user);
     document.querySelectorAll(".view").forEach(section => section.classList.toggle("active", section.id === `view-${view}`));
     document.querySelectorAll(".nav-link").forEach(button => button.classList.toggle("active", button.dataset.view === view));
     if (view === "results") renderResultView();
@@ -534,53 +593,255 @@
     const select = $("farmSelect");
     select.innerHTML = `<option value="">My farm · setup</option>${state.farms.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("")}`;
     select.value = farm ? farm.id : "";
-    $("activeFarmLocation").textContent = farm ? [farm.district, farm.season].filter(Boolean).join(" · ") || "Farm profile" : "Set up a farm profile";
+    $("activeFarmLocation").textContent = farm ? [farm.district, farm.state].filter(Boolean).join(", ") || "Farm profile" : "Set up a farm profile";
     $("farmCount").textContent = nfmt(state.farms.length);
+    const name = state.user && state.user.name || "";
+    $("avatar").textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("") || "CM";
+    $("avatar").setAttribute("aria-label", name ? `Signed in as ${name}` : "Farm workspace");
+    $("signOutButton").hidden = !state.user;
   }
-  function loadExampleProfile() {
-    const existing = activeFarm();
-    putProfile(existing || { name: "", district: "", season: "Kharif", inputs: defaultInputs });
-  }
-  function saveFarm(showConfirmation = true) {
-    if (!$("farmForm").reportValidity()) return null;
-    if (!$("farmName").value.trim()) { $("farmName").focus(); showMessage("formMessage", "Add a farm name before saving."); return null; }
-    const profile = currentProfile();
-    let farm = activeFarm();
-    if (farm) Object.assign(farm, profile, { updatedAt: new Date().toISOString() });
-    else {
-      farm = { ...profile, id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, createdAt: new Date().toISOString() };
-      state.farms.push(farm);
-      state.activeFarmId = farm.id;
+  async function saveFarm() {
+    if (!$("farmForm").checkValidity()) {
+      // Saving needs only the farm details, not the optimization inputs.
+      const invalid = ["farmName", "farmState", "district", "irrigation", "farmArea"].map($).find(field => !field.disabled && !field.checkValidity());
+      if (invalid) { invalid.reportValidity(); return null; }
     }
+    const profile = currentProfile();
+    if (!profile.name) { $("farmName").focus(); showMessage("formMessage", "Add a farm name before saving."); return null; }
+    const farm = activeFarm();
+    const plots = farm && farm.plots.length > 1
+      ? farm.plots
+      : [{ ...(farm && farm.plots[0] || { name: "Field" }), area_ha: profile.inputs.farm_area, irrigation: profile.irrigation }];
+    const body = {
+      name: profile.name, state: profile.state, district: profile.district,
+      plots: plots.map(plot => {
+        const clean = { name: plot.name, area_ha: plot.area_ha, irrigation: plot.irrigation };
+        if (plot.soil_test) clean.soil_test = plot.soil_test;
+        return clean;
+      })
+    };
+    const unchanged = farm && ["name", "state", "district"].every(key => farm[key] === body[key]) &&
+      (farm.plots.length > 1 || (farm.plots[0].area_ha === body.plots[0].area_ha && farm.plots[0].irrigation === body.plots[0].irrigation));
+    if (unchanged) return farm;
+    const saved = (await api(farm ? "PUT" : "POST", farm ? `/farms/${farm.id}` : "/farms", body)).farm;
+    if (farm) state.farms[state.farms.indexOf(farm)] = saved;
+    else state.farms.push(saved);
+    state.activeFarmId = saved.id;
     saveState();
     updateFarmHeader();
-    if (showConfirmation) showMessage("formMessage", "Farm profile saved in this browser.");
-    return farm;
+    $("configTitle").textContent = `Update ${saved.name}.`;
+    return saved;
   }
-  async function postJson(path, payload) {
-    let response;
+  async function saveFarmClicked() {
+    $("saveFarmButton").disabled = $("runButton").disabled = true;
+    $("formError").innerHTML = "";
     try {
-      response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (await saveFarm()) showMessage("formMessage", "Farm saved to your account.");
     } catch (error) {
-      throw new Error("Could not reach the CropMosaic server. Check that the backend is running and try again.");
+      if (error.stale) return;
+      $("formError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      showMessage("formMessage", "The farm could not be saved.");
+    } finally {
+      $("saveFarmButton").disabled = $("runButton").disabled = false;
     }
-    let body;
-    try { body = await response.json(); } catch (error) { throw new Error(`The server returned an unreadable response (${response.status}).`); }
-    if (!response.ok) throw new Error(body.error || body.message || `Request failed (${response.status}).`);
+  }
+  function errorMessage(body, status) {
+    const error = body && body.error;
+    if (typeof error === "string" && error) return error;
+    const message = (error && error.message) || (body && body.message) || `Request failed (${status}).`;
+    const fields = Object.entries((error && error.fields) || {}).map(([name, text]) => `${name}: ${text}`);
+    return [message, ...fields].join(" ");
+  }
+  async function api(method, path, payload) {
+    const mine = account;
+    const headers = {};
+    if (payload !== undefined) headers["Content-Type"] = "application/json";
+    if (method !== "GET" && state.csrf) headers["X-CSRF-Token"] = state.csrf;
+    let response, body = null;
+    try {
+      response = await fetch(`/api/v1${path}`, { method, headers, credentials: "same-origin", body: payload === undefined ? undefined : JSON.stringify(payload) });
+    } catch (error) {
+      response = null;
+    }
+    if (response) { try { body = await response.json(); } catch (error) { body = null; } }
+    if (mine !== account) throw Object.assign(new Error("Signed out."), { stale: true });
+    if (!response) throw new Error("Could not reach the CropMosaic server. Check that the backend is running and try again.");
+    if (!response.ok) {
+      const code = body && body.error && body.error.code;
+      if (code === "not_authenticated" && state.user) {
+        showSignedOut("Your session ended. Sign in again.");
+        throw Object.assign(new Error("Session ended."), { stale: true });
+      }
+      if (code === "csrf_failed") { start(); throw Object.assign(new Error("Session changed."), { stale: true }); }
+      throw Object.assign(new Error(body ? errorMessage(body, response.status) : `The server returned an unreadable response (${response.status}).`), { status: response.status });
+    }
+    if (!body) throw new Error(`The server returned an unreadable response (${response.status}).`);
     return body;
   }
-  function portfoliosOf(result) {
-    const input = result && (result.strategies || result.portfolios) || {};
-    const normalized = {};
-    const apiLabels = {
-      conservative: ["Conservative (Min Water)", "Conservative"],
-      balanced: ["Balanced Compromise", "Balanced"],
-      aggressive: ["Aggressive (Max Profit)", "Aggressive"]
-    };
-    for (const key of Object.keys(strategyMeta)) {
-      const item = input[key] || apiLabels[key].map(label => input[label]).find(Boolean);
-      if (item) normalized[key] = item;
+  function toRun(data) {
+    const inputs = data.inputs;
+    const conditions = inputs.conditions;
+    const summary = state.runs.find(item => item.run_id === data.run_id);
+    const farm = state.farms.find(item => item.id === data.farm_id);
+    const strategies = {};
+    // A run with nothing to plant has empty plans; keep them so the zeros are shown.
+    for (const item of data.strategies) {
+      strategies[item.key] = {
+        profit: item.totals.profit_inr,
+        revenue: item.totals.revenue_inr,
+        cultivation_cost: item.totals.cost_inr,
+        water: item.totals.water_m3,
+        expected_production_tonnes: item.totals.production_t,
+        allocations: item.allocations.map(row => ({
+          crop: row.crop,
+          hectares: row.area_ha,
+          percentage: row.share_pct,
+          yield_kg_per_ha: row.planning_yield_kg_per_ha || row.predicted_yield_kg_per_ha,
+          expected_production_tonnes: row.production_t,
+          estimated_revenue: row.revenue_inr,
+          cultivation_cost: row.cost_inr,
+          estimated_profit: row.profit_inr,
+          water_consumption_m3: row.water_m3
+        }))
+      };
     }
+    return {
+      id: data.run_id,
+      createdAt: data.created_at,
+      label: data.label,
+      parentId: data.parent_run_id,
+      status: data.status,
+      season: data.season,
+      yieldSource: inputs.yield_source || "model",
+      farm: {
+        id: data.farm_id,
+        name: summary && summary.farm_name || farm && farm.name || "Farm",
+        district: inputs.location && inputs.location.district
+      },
+      payload: {
+        farm_area: inputs.resources.area_ha,
+        water_limit: inputs.resources.water_m3,
+        budget: inputs.resources.budget_inr,
+        N: conditions.fertilizer_n_kg_per_ha,
+        P: conditions.fertilizer_p2o5_kg_per_ha,
+        K: conditions.fertilizer_k2o_kg_per_ha,
+        temperature: conditions.mean_annual_temperature_c,
+        humidity: conditions.mean_annual_humidity_pct,
+        ph: conditions.soil_ph,
+        rainfall: conditions.annual_rainfall_mm
+      },
+      result: { strategies, warnings: data.warnings, limitations: data.limitations, crops: data.crops, front: data.pareto_front }
+    };
+  }
+  async function fetchRun(id) {
+    if (!runCache.has(id)) runCache.set(id, toRun((await api("GET", `/optimization-runs/${encodeURIComponent(id)}`)).run));
+    return runCache.get(id);
+  }
+  async function refreshRuns() {
+    const data = await api("GET", "/optimization-runs?limit=100");
+    state.runs = data.items;
+    state.total = data.total;
+  }
+  function showSignedOut(message) {
+    account += 1;
+    openRequest += 1;
+    state = emptyState();
+    activeRun = null;
+    selectedStrategy = "balanced";
+    scenarioInputsRunId = null;
+    runCache.clear();
+    clearScenario();
+    // Leave nothing from the previous account in the page.
+    $("farmForm").reset();
+    $("authForm").reset();
+    placeholders = placeholders || accountContent.map(id => [id, document.getElementById(id).innerHTML]);
+    for (const [id, html] of placeholders) $(id).innerHTML = html;
+    for (const id of ["scenarioRain", "scenarioTemp", "scenarioHumidity", "scenarioWater", "scenarioBudget"]) { $(id).value = ""; $(id).disabled = false; }
+    updateFarmHeader();
+    renderDashboard();
+    renderResultView();
+    renderRunList("historyRuns", []);
+    $("progressState").classList.remove("visible");
+    $("runButton").disabled = $("saveFarmButton").disabled = false;
+    $("runScenarioButton").disabled = true;
+    $("authError").innerHTML = message ? `<div class="error-message">${escapeHtml(message)}</div>` : "";
+    $("authSubmit").disabled = false;
+    setView("auth");
+  }
+  async function enter(data) {
+    account += 1;
+    state = { ...emptyState(), user: data.user, csrf: data.csrf_token };
+    runCache.clear();
+    const [farms] = await Promise.all([api("GET", "/farms"), refreshRuns()]);
+    state.farms = farms.items;
+    let remembered = null;
+    try { remembered = localStorage.getItem(`cropmosaic.activeFarm.${state.user.id}`); } catch (error) { console.warn(error); }
+    const farm = state.farms.find(item => item.id === remembered) || state.farms[0];
+    state.activeFarmId = farm ? farm.id : null;
+    if (state.runs.length) activeRun = await fetchRun(state.runs[0].run_id);
+    let legacy = false;
+    try { const old = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); legacy = Boolean((old.farms || []).length || (old.runs || []).length); } catch (error) { console.warn(error); }
+    $("legacyNote").hidden = !legacy;
+    updateFarmHeader();
+    loadFarmForm();
+    setView("dashboard");
+  }
+  async function start() {
+    showSignedOut("");
+    $("authSubmit").disabled = true;
+    try {
+      await enter(await api("GET", "/auth/me"));
+    } catch (error) {
+      if (error.stale) return;
+      showSignedOut(error.status === 401 ? "" : error.message);
+    }
+  }
+  function setRegistering(value) {
+    registering = value;
+    $("authTitle").textContent = value ? "Create your account." : "Sign in.";
+    $("authNameField").hidden = !value;
+    $("authName").required = value;
+    $("authPasswordHint").hidden = !value;
+    $("authPassword").minLength = value ? 10 : 0;
+    $("authPassword").autocomplete = value ? "new-password" : "current-password";
+    $("authSubmit").textContent = value ? "Create account" : "Sign in";
+    $("authToggle").textContent = value ? "I already have an account" : "Create an account";
+    $("authError").innerHTML = "";
+  }
+  async function submitAuth(event) {
+    event.preventDefault();
+    const body = { email: $("authEmail").value.trim(), password: $("authPassword").value };
+    if (registering) body.name = $("authName").value.trim();
+    $("authSubmit").disabled = true;
+    $("authError").innerHTML = "";
+    try {
+      const data = await api("POST", registering ? "/auth/register" : "/auth/login", body);
+      $("authForm").reset();
+      setRegistering(false);
+      await enter(data);
+    } catch (error) {
+      if (error.stale) return;
+      if (state.user) showSignedOut(""); // signed in, but the workspace did not load
+      $("authError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+    } finally {
+      $("authSubmit").disabled = false;
+    }
+  }
+  async function signOut() {
+    $("signOutButton").disabled = true;
+    try {
+      await api("POST", "/auth/logout");
+      showSignedOut("");
+    } catch (error) {
+      if (!error.stale) window.alert(`Could not sign out. ${error.message}`);
+    } finally {
+      $("signOutButton").disabled = false;
+    }
+  }
+  function portfoliosOf(result) {
+    const input = result && result.strategies || {};
+    const normalized = {};
+    for (const key of Object.keys(strategyMeta)) if (input[key]) normalized[key] = input[key];
     return normalized;
   }
   function activeResult() { return activeRun && activeRun.result || null; }
@@ -601,8 +862,10 @@
     const points = Object.entries(portfolios).map(([key, details]) => ({ x: Number(details.water), y: Number(details.profit), key })).filter(point => Number.isFinite(point.x) && Number.isFinite(point.y));
     const empty = $(emptyId);
     if (empty) empty.style.display = points.length ? "none" : "grid";
+    if (!points.length) destroyChart(chartId);
     const canvas = $(chartId);
     if (!canvas || !points.length || typeof Chart === "undefined") return;
+    const others = chartId === "resultsChart" ? (result.front || []).map(plan => ({ x: plan.water_m3, y: plan.profit_inr })) : [];
     createChart(chartId, {
       type: "scatter",
       data: { datasets: points.map(point => ({
@@ -613,17 +876,18 @@
         borderWidth: 2,
         pointRadius: point.key === selectedStrategy ? 9 : 7,
         pointHoverRadius: 11
-      })) },
+      })).concat(others.length ? [{ label: "Other plans", data: others, backgroundColor: "#c3cbc0", borderWidth: 0, pointRadius: 3, pointHoverRadius: 4, order: 1 }] : []) },
       options: {
         responsive: true, maintainAspectRatio: false, onClick: (event, elements) => {
-          if (!elements.length) return;
-          selectedStrategy = points[elements[0].datasetIndex].key;
+          const hit = elements.find(element => points[element.datasetIndex]);
+          if (!hit) return;
+          selectedStrategy = points[hit.datasetIndex].key;
           renderDashboardResult();
           if ($("view-results").classList.contains("active")) renderResultView();
         },
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { title: items => strategyMeta[items[0].raw.strategy].label, label: item => ` ${nfmt(item.raw.x)} m³ water · ${money(item.raw.y)} profit` } }
+          tooltip: { callbacks: { title: items => items[0].raw.strategy ? strategyMeta[items[0].raw.strategy].label : "Other plan", label: item => ` ${nfmt(item.raw.x)} m³ water · ${money(item.raw.y)} profit` } }
         },
         scales: {
           x: { title: { display: true, text: "Water consumption (m³)", color: "#6f7b72", font: { family: "DM Sans", size: 10 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", callback: value => nfmt(value) } },
@@ -703,34 +967,37 @@
   function populateRunComparison() {
     const first = $("compareRunA");
     const second = $("compareRunB");
-    const options = state.runs.map(run => {
-      const name = (run.farm || {}).name || "Farm";
-      const date = new Date(run.createdAt).toLocaleString();
-      return `<option value="${escapeHtml(run.id)}">${escapeHtml(name)} · ${escapeHtml(date)}</option>`;
-    }).join("");
+    const options = state.runs.map(run => `<option value="${escapeHtml(run.run_id)}">${escapeHtml(run.farm_name)} · ${escapeHtml(new Date(run.created_at).toLocaleString())}${run.parent_run_id ? " · scenario" : ""}</option>`).join("");
     first.innerHTML = options;
     second.innerHTML = options;
     if (state.runs.length > 1) {
-      first.value = state.runs[1].id;
-      second.value = state.runs[0].id;
+      first.value = state.runs[1].run_id;
+      second.value = state.runs[0].run_id;
     }
     $("compareRunsButton").disabled = state.runs.length < 2;
     $("runComparison").innerHTML = state.runs.length < 2
       ? '<div class="empty">Save at least two optimization runs to compare their outcomes.</div>'
       : "";
   }
-  function compareSavedRuns() {
-    const earlier = runById($("compareRunA").value);
-    const later = runById($("compareRunB").value);
+  async function compareSavedRuns() {
+    const ids = [$("compareRunA").value, $("compareRunB").value];
     const output = $("runComparison");
-    if (!earlier || !later) {
+    if (!ids[0] || !ids[1]) {
       output.innerHTML = '<div class="error-message">Choose two saved runs to compare.</div>';
       return;
     }
-    if (earlier.id === later.id) {
+    if (ids[0] === ids[1]) {
       output.innerHTML = '<div class="error-message">Choose two different runs for a meaningful comparison.</div>';
       return;
     }
+    let earlier, later;
+    try {
+      [earlier, later] = await Promise.all(ids.map(fetchRun));
+    } catch (error) {
+      if (!error.stale) output.innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      return;
+    }
+    if (ids[0] !== $("compareRunA").value || ids[1] !== $("compareRunB").value) return;
     const conditionSummary = run => {
       const input = run.payload || {};
       return `${nfmt(input.farm_area, 2)} ha · ${nfmt(input.water_limit)} m³ water · ${money(input.budget)} budget`;
@@ -867,7 +1134,7 @@
     const result = activeResult();
     const strategies = result && portfoliosOf(result);
     const balanced = strategies && (strategies.balanced || strategies.conservative);
-    $("runCount").textContent = nfmt(state.runs.length);
+    $("runCount").textContent = nfmt(state.total);
     $("latestProfit").textContent = balanced ? money(balanced.profit) : "—";
     $("latestRunCaption").textContent = activeRun ? `${(activeRun.farm || {}).name || "Farm"} · latest saved run` : "Run an optimization to get started";
     renderDashboardResult();
@@ -877,37 +1144,39 @@
       populateRunComparison();
     }
   }
-  function makeRun(result, payload, farm) {
-    const run = { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, createdAt: new Date().toISOString(), payload: { ...payload }, farm: { id: farm.id, name: farm.name, district: farm.district, season: farm.season }, result };
-    state.runs.unshift(run);
-    state.runs = state.runs.slice(0, 30);
+  function makeRun(data) {
+    const run = toRun(data);
+    runCache.set(run.id, run);
     activeRun = run;
+    openRequest += 1;
     selectedStrategy = "balanced";
-    saveState();
     return run;
   }
-  function runById(id) { return state.runs.find(run => run.id === id); }
   function renderRunList(containerId, runs) {
     const container = $(containerId);
     if (!runs.length) { container.innerHTML = '<div class="empty"><strong>No saved runs yet</strong>Configure your farm and run the optimizer to create your first plan.</div>'; return; }
-    container.innerHTML = runs.map(run => {
-      const portfolio = portfoliosOf(run.result).balanced || portfoliosOf(run.result).conservative || {};
-      return `<div class="run-row"><div><div class="run-name">${escapeHtml(run.farm && run.farm.name || "Farm")}</div><div class="run-sub">${new Date(run.createdAt).toLocaleString()} · ${escapeHtml(run.farm && run.farm.district || "Location not set")}</div></div><div class="run-metric">${money(portfolio.profit)}<div class="run-sub">balanced profit</div></div><div class="run-metric run-water">${nfmt(portfolio.water)} m³<div class="run-sub">water</div></div><div class="run-metric run-area">${nfmt(run.payload && run.payload.farm_area, 2)} ha<div class="run-sub">farm area</div></div><button class="button secondary small" type="button" data-open-run="${escapeHtml(run.id)}">Open run</button></div>`;
-    }).join("");
-    container.querySelectorAll("[data-open-run]").forEach(button => button.addEventListener("click", () => {
-      const run = runById(button.dataset.openRun);
-      if (!run) return;
+    container.innerHTML = runs.map(run => `<div class="run-row"><div><div class="run-name">${escapeHtml(run.farm_name)}</div><div class="run-sub">${new Date(run.created_at).toLocaleString()} · ${escapeHtml(run.season)}${run.parent_run_id ? ` · ${escapeHtml(run.label || "scenario")}` : ""}</div></div><div class="run-metric">${money(run.best_profit_inr)}<div class="run-sub">best plan profit</div></div><div class="run-metric run-water">${nfmt(run.water_m3)} m³<div class="run-sub">water limit</div></div><div class="run-metric run-area">${nfmt(run.area_ha, 2)} ha<div class="run-sub">farm area</div></div><button class="button secondary small" type="button" data-open-run="${escapeHtml(run.run_id)}">Open run</button></div>`).join("");
+    container.querySelectorAll("[data-open-run]").forEach(button => button.addEventListener("click", () => openRun(button.dataset.openRun)));
+  }
+  async function openRun(id) {
+    const request = ++openRequest;
+    try {
+      const run = await fetchRun(id);
+      if (request !== openRequest) return;
       activeRun = run;
       selectedStrategy = "balanced";
-      if (state.farms.some(farm => farm.id === (run.farm || {}).id)) {
+      if (state.farms.some(farm => farm.id === run.farm.id)) {
         state.activeFarmId = run.farm.id;
-        putProfile(activeFarm());
+        saveState();
+        putProfile(activeFarm(), run);
         updateFarmHeader();
+        showMessage("formMessage", "");
       }
-      $("runButton").disabled = false;
       setView("results");
       renderDashboard();
-    }));
+    } catch (error) {
+      if (!error.stale && request === openRequest) window.alert(`Could not open this run. ${error.message}`);
+    }
   }
   function renderResultView() {
     const result = activeResult();
@@ -915,11 +1184,11 @@
     if (!result) {
       $("resultIntro").textContent = "No active optimization run. Submit farm conditions to see results.";
       $("resultStrategyChoices").innerHTML = '<div class="empty">Run an optimization from Farm setup.</div>';
-      $("resultsChartEmpty").style.display = "grid";
+      drawPareto(null, "resultsChart", "resultsChartEmpty");
       renderStrategyAllocationCharts(null);
       return;
     }
-    $("resultIntro").textContent = `${(activeRun.farm || {}).name || "Farm"} · ${new Date(activeRun.createdAt).toLocaleString()} · estimates from model inputs`;
+    $("resultIntro").textContent = `${activeRun.farm.name} · ${new Date(activeRun.createdAt).toLocaleString()} · ${activeRun.season} season${activeRun.farm.district ? ` · ${activeRun.farm.district}` : ""} · ${activeRun.yieldSource === "auto" ? "local median yields where known" : "model-predicted yields"}`;
     renderStrategyChoices("resultStrategyChoices", result);
     renderStrategyDetail("resultStrategyDetail", selectedPortfolio(result), activeRun.payload);
     renderStrategyAllocationCharts(result);
@@ -942,31 +1211,43 @@
       }).join("")}</tr>`).join("");
     const details = selectedPortfolio(result);
     $("detailTableSubtitle").textContent = `${(strategyMeta[selectedStrategy] || {}).label} · per-crop estimates`;
-    $("cropTable").innerHTML = details && details.allocations && details.allocations.length ? details.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.predicted_yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocation details returned.</td></tr>';
+    $("cropTable").innerHTML = details && details.allocations && details.allocations.length ? details.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocation details returned.</td></tr>';
     renderCandidateNotes(result);
   }
   function renderCandidateNotes(result) {
-    const warnings = result.warnings || [];
-    $("resultWarnings").innerHTML = warnings.length ? `<div class="callout warning">${warnings.map(item => escapeHtml(item.message || item)).join("<br>")}</div>` : '<div class="callout">No input range warnings were returned. This does not guarantee local suitability.</div>';
-    const candidates = result.candidate_crops || result.viable_candidates || [];
-    const suitability = result.crop_suitability || [];
-    $("candidateList").innerHTML = candidates.length ? candidates.map(crop => {
-      const row = suitability.find(item => item.crop === crop);
-      const reliability = result.crop_reliability && result.crop_reliability[crop] || {};
-      const yieldValue = result.predicted_yields && result.predicted_yields[crop];
-      const mae = reliability.validation_mae_kg_per_ha;
-      const modelCategory = reliability.model_crop_category;
-      const estimateNote = mae === null || mae === undefined ? "Crop-specific validation error unavailable" : `Historical validation MAE ${nfmt(mae)} kg/ha`;
-      return `<div class="candidate-row"><div class="crop-name">${escapeHtml(crop)}<small>${row ? `Suitability rank ${nfmt(row.rank)}` : "Shortlisted candidate"}</small></div><div class="candidate-copy">${escapeHtml(estimateNote)}${modelCategory ? `<br>Model category: ${escapeHtml(modelCategory)}${reliability.is_aggregate_category ? " · shared category estimate" : ""}` : ""}</div><div class="crop-area">${nfmt(yieldValue)}<small>kg/ha</small></div><div class="crop-profit candidate-indicator">${escapeHtml(reliability.category || "Not established")}<small>validation indicator</small></div></div>`;
-    }).join("") : '<div class="empty">No candidate crop list was returned.</div>';
+    const notes = (result.warnings || []).map(item => item.message);
+    if (activeRun.status === "no_profitable_crops") notes.unshift("Planting is not advised at these values.");
+    if (activeRun.status === "no_feasible_planting") notes.unshift(`Nothing can be planted: ${Number(activeRun.payload.water_limit) === 0 ? "the water limit" : "the budget"} is zero.`);
+    const limits = (result.limitations || []).map(escapeHtml).join("<br>");
+    $("resultWarnings").innerHTML = (notes.length ? `<div class="callout warning">${notes.map(escapeHtml).join("<br>")}</div>` : "") + (limits ? `<div class="callout" style="margin:8px 0">${limits}</div>` : "");
+    const basis = { district_median: "District median", state_median: "State median", model: "Model" };
+    $("candidateList").innerHTML = (result.crops || []).map(crop => {
+      const reference = crop.historical_reference;
+      const error = crop.historical_test_mae_kg_per_ha;
+      const history = reference ? `${reference.area} ${reference.period}: ${nfmt(reference.yield_kg_per_ha)} kg/ha (${reference.level})` : "No local yield history";
+      return `<div class="candidate-row"><div class="crop-name">${escapeHtml(crop.display_name)}<small>${escapeHtml(crop.reason || "Considered")}</small></div><div class="candidate-copy">${escapeHtml(history)}<br>Model: ${nfmt(crop.predicted_yield_kg_per_ha)} kg/ha${error === null || error === undefined ? "" : `, test error ${nfmt(error)} kg/ha`}${crop.is_aggregate_category ? " · shared category estimate" : ""}</div><div class="crop-area">${nfmt(crop.planning_yield_kg_per_ha)}<small>kg/ha used</small></div><div class="crop-profit candidate-indicator">${escapeHtml(basis[crop.yield_source] || "—")}<small>yield basis</small></div></div>`;
+    }).join("") || '<div class="empty">No candidate crop list was returned.</div>';
+  }
+  function clearScenario() {
+    scenarioRequest += 1; // any response still in flight is now out of date
+    scenarioResult = null;
+    $("scenarioOutput").hidden = true;
+    $("scenarioError").innerHTML = "";
+    $("scenarioProgress").classList.remove("visible");
   }
   function setScenarioInputs() {
     if (!activeRun) return;
+    clearScenario();
     $("scenarioRain").value = activeRun.payload.rainfall;
     $("scenarioTemp").value = activeRun.payload.temperature;
     $("scenarioHumidity").value = activeRun.payload.humidity;
     $("scenarioWater").value = activeRun.payload.water_limit;
     $("scenarioBudget").value = activeRun.payload.budget;
+    const unused = activeRun.result.warnings.some(item => item.code === "conditions_not_used");
+    for (const id of ["scenarioRain", "scenarioTemp", "scenarioHumidity"]) $(id).disabled = unused;
+    $("scenarioCallout").textContent = unused
+      ? "This run uses local median yields, so weather would not change it. Change water or budget here, or run a new optimization with the prediction model as the yield basis."
+      : "You can change water, budget and yearly climate. The season, location and yield basis stay as in the baseline run.";
     $("runScenarioButton").disabled = false;
     scenarioInputsRunId = activeRun.id;
     showMessage("scenarioStatus", "Baseline ready. Change at least one value.");
@@ -976,7 +1257,7 @@
     const key = $("scenarioStrategySelect").value;
     const item = portfoliosOf(scenarioResult.scenario)[key];
     $("scenarioCropSubtitle").textContent = `${strategyMeta[key].label} · scenario allocation`;
-    $("scenarioCropTable").innerHTML = item && item.allocations && item.allocations.length ? item.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.predicted_yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocations returned.</td></tr>';
+    $("scenarioCropTable").innerHTML = item && item.allocations && item.allocations.length ? item.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocations returned.</td></tr>';
   }
   function drawScenarioMetricChart(id, baseline, scenario, metric, unit) {
     if (typeof Chart === "undefined") return;
@@ -1005,10 +1286,11 @@
       }
     });
   }
-  function renderScenario(data, budgetOnly = false) {
+  function renderScenario(data) {
     scenarioResult = data;
     $("scenarioOutput").hidden = false;
-    $("scenarioSubtitle").textContent = budgetOnly ? "Budget changed · climate and water assumptions held at baseline." : data.simulation_notice || "Climate/resource scenario estimates.";
+    const notice = data.scenario.status === "completed" ? "Model-based estimates." : data.scenario.status === "no_profitable_crops" ? "Planting is not advised under the changed values." : "Nothing can be planted under the changed values.";
+    $("scenarioSubtitle").textContent = notice;
     const baseline = portfoliosOf(data.baseline);
     const changed = portfoliosOf(data.scenario);
     drawScenarioMetricChart("scenarioProfitChart", baseline, changed, "profit", "₹");
@@ -1018,7 +1300,7 @@
     const selected = changed[selectedStrategy] || changed.balanced || changed.conservative;
     const original = baseline[selectedStrategy] || baseline.balanced || baseline.conservative;
     const delta = Number(selected.profit) - Number(original.profit);
-    $("scenarioComparison").innerHTML = `<article class="scenario-result"><h3>Baseline · ${(activeRun.farm || {}).name || "Farm"}</h3><div class="scenario-delta"><div><span>Strategy</span><strong>${strategyMeta[selectedStrategy].label}</strong></div><div><span>Profit</span><strong>${money(original.profit)}</strong></div><div><span>Water</span><strong>${nfmt(original.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(original.expected_production_tonnes, 2)} t</strong></div></div></article><article class="scenario-result"><h3>Changed assumptions</h3><div class="scenario-delta"><div><span>Estimated profit</span><strong>${money(selected.profit)}</strong></div><div><span>Profit change</span><strong>${signedMoney(delta)}</strong></div><div><span>Water</span><strong>${nfmt(selected.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(selected.expected_production_tonnes, 2)} t</strong></div></div></article>`;
+    $("scenarioComparison").innerHTML = `<article class="scenario-result"><h3>Baseline · ${escapeHtml((activeRun.farm || {}).name || "Farm")}</h3><div class="scenario-delta"><div><span>Strategy</span><strong>${strategyMeta[selectedStrategy].label}</strong></div><div><span>Profit</span><strong>${money(original.profit)}</strong></div><div><span>Water</span><strong>${nfmt(original.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(original.expected_production_tonnes, 2)} t</strong></div></div></article><article class="scenario-result"><h3>Changed assumptions</h3><div class="scenario-delta"><div><span>Estimated profit</span><strong>${money(selected.profit)}</strong></div><div><span>Profit change</span><strong>${signedMoney(delta)}</strong></div><div><span>Water</span><strong>${nfmt(selected.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(selected.expected_production_tonnes, 2)} t</strong></div></div></article>`;
     $("scenarioTable").innerHTML = ["conservative", "balanced", "aggressive"].map(key => {
       if (!changed[key] || !baseline[key]) return "";
       const diff = Number(changed[key].profit) - Number(baseline[key].profit);
@@ -1034,69 +1316,88 @@
     if (!form.reportValidity()) return;
     const profile = currentProfile();
     if (!profile.name) { $("farmName").focus(); showMessage("formMessage", "Add a farm name before optimizing."); return; }
-    const payload = profile.inputs;
-    if (Object.values(payload).some(value => !Number.isFinite(value))) { showMessage("formMessage", "Check that every optimization input is a valid number."); return; }
-    const farm = saveFarm(false);
-    $("runButton").disabled = true;
+    const input = profile.inputs;
+    if (Object.values(input).some(value => !Number.isFinite(value))) { showMessage("formMessage", "Check that every optimization input is a valid number."); return; }
+    $("runButton").disabled = $("saveFarmButton").disabled = true;
     $("progressState").classList.add("visible");
     $("formError").innerHTML = "";
     showMessage("formMessage", "The optimizer is working. This may take a little while.");
+    const mine = account;
     try {
-      const result = await postJson("/api/optimize", payload);
-      if (!result.portfolios && !result.strategies) throw new Error("The server response did not contain optimization strategies.");
-      makeRun(result, payload, farm);
-      saveState();
-      updateFarmHeader();
+      const farm = await saveFarm();
+      if (!farm) return;
+      const data = await api("POST", "/optimize", {
+        farm_id: farm.id,
+        season: profile.season,
+        yield_source: profile.yieldSource,
+        resources: { area_ha: input.farm_area, water_m3: input.water_limit, budget_inr: input.budget },
+        conditions: {
+          fertilizer_n_kg_per_ha: input.N, fertilizer_p2o5_kg_per_ha: input.P, fertilizer_k2o_kg_per_ha: input.K,
+          mean_annual_temperature_c: input.temperature, annual_rainfall_mm: input.rainfall,
+          mean_annual_humidity_pct: input.humidity, soil_ph: input.ph
+        }
+      });
+      makeRun(data.run);
+      await refreshRuns().catch(error => { if (error.stale) throw error; console.warn("Run history did not refresh.", error); });
+      activeRun.farm.name = farm.name;
       renderDashboard();
       renderResultView();
       setScenarioInputs();
-      showMessage("formMessage", "Optimization complete. Results saved in this browser.");
+      showMessage("formMessage", "Optimization complete. Saved to your run history.");
       setView("results");
     } catch (error) {
+      if (error.stale) return;
       $("formError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
       showMessage("formMessage", "Optimization could not be completed.");
     } finally {
-      $("runButton").disabled = false;
-      $("progressState").classList.remove("visible");
+      if (mine === account) {
+        $("runButton").disabled = $("saveFarmButton").disabled = false;
+        $("progressState").classList.remove("visible");
+      }
     }
   }
   async function submitScenario() {
     if (!activeRun) return;
-    const ids = { rainfall: "scenarioRain", temperature: "scenarioTemp", humidity: "scenarioHumidity", water_limit: "scenarioWater", budget: "scenarioBudget" };
-    const changed = {};
-    for (const [key, id] of Object.entries(ids)) {
+    const fields = [
+      ["scenarioRain", "rainfall", "conditions", "annual_rainfall_mm", "Rainfall", 0, 12000],
+      ["scenarioTemp", "temperature", "conditions", "mean_annual_temperature_c", "Temperature", -10, 50],
+      ["scenarioHumidity", "humidity", "conditions", "mean_annual_humidity_pct", "Humidity", 0, 100],
+      ["scenarioWater", "water_limit", "resources", "water_m3", "Available water", 0.01, 1e9],
+      ["scenarioBudget", "budget", "resources", "budget_inr", "Available budget", 0.01, 1e11]
+    ];
+    const body = {};
+    for (const [id, key, group, name, label, low, high] of fields) {
+      if ($(id).disabled) continue;
+      if ($(id).value.trim() === "") { showMessage("scenarioStatus", `${label} is empty. Enter a value or reset.`); return; }
       const value = Number($(id).value);
-      if (!Number.isFinite(value) || (["water_limit", "budget"].includes(key) ? value <= 0 : value < 0)) { showMessage("scenarioStatus", `${key.replace("_", " ")} must be ${["water_limit", "budget"].includes(key) ? "a positive" : "a non-negative"} number.`); return; }
-      if (value !== Number(activeRun.payload[key])) changed[key] = value;
+      if (!Number.isFinite(value) || value < low || value > high) { showMessage("scenarioStatus", `${label} must be between ${low} and ${high}.`); return; }
+      if (value !== Number(activeRun.payload[key])) (body[group] = body[group] || {})[name] = value;
     }
-    if (!Object.keys(changed).length) { showMessage("scenarioStatus", "Change at least one scenario value first."); return; }
+    if (!Object.keys(body).length) { showMessage("scenarioStatus", "Change at least one scenario value first."); return; }
+    const run = activeRun;
+    const request = ++scenarioRequest;
+    const outdated = () => request !== scenarioRequest || run !== activeRun;
     $("runScenarioButton").disabled = true;
     $("scenarioProgress").classList.add("visible");
     $("scenarioError").innerHTML = "";
     showMessage("scenarioStatus", "Evaluating changed assumptions…");
     try {
-      const baselineInputs = { ...activeRun.payload };
-      const climateOverrides = {};
-      for (const key of ["rainfall", "temperature", "humidity", "water_limit"]) if (changed[key] !== undefined) climateOverrides[key] = changed[key];
-      let data;
-      if (Object.keys(climateOverrides).length) {
-        data = await postJson("/api/scenario", { baseline: baselineInputs, scenario: climateOverrides });
-        if (changed.budget !== undefined) {
-          const scenarioInputs = { ...baselineInputs, ...changed };
-          data.scenario = await postJson("/api/optimize", scenarioInputs);
-          data.simulation_notice = "Climate/resource results use the scenario endpoint; changed-budget results were rerun with the optimizer. Both are model-based estimates.";
-        }
-      } else {
-        data = { baseline: activeRun.result, scenario: await postJson("/api/optimize", { ...baselineInputs, ...changed }), simulation_notice: "Budget change rerun with the optimizer. Results are model-based estimates." };
-      }
-      renderScenario(data, changed.budget !== undefined && Object.keys(climateOverrides).length === 0);
-      showMessage("scenarioStatus", "Comparison ready. This scenario has not been saved to run history.");
+      const data = await api("POST", `/optimization-runs/${run.id}/scenarios`, body);
+      // The scenario is saved even if its result is no longer wanted here.
+      await refreshRuns().catch(error => { if (error.stale) throw error; console.warn("Run history did not refresh.", error); });
+      $("runCount").textContent = nfmt(state.total);
+      if (outdated()) return;
+      renderScenario({ baseline: run.result, scenario: { ...toRun(data.scenario).result, status: data.scenario.status } });
+      showMessage("scenarioStatus", "Comparison ready. The scenario is saved in your run history.");
     } catch (error) {
+      if (error.stale || outdated()) return;
       $("scenarioError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
       showMessage("scenarioStatus", "Scenario comparison failed.");
     } finally {
-      $("runScenarioButton").disabled = false;
-      $("scenarioProgress").classList.remove("visible");
+      if (request === scenarioRequest) {
+        $("runScenarioButton").disabled = false;
+        $("scenarioProgress").classList.remove("visible");
+      }
     }
   }
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
@@ -1104,7 +1405,10 @@
   document.querySelectorAll("a[data-go]").forEach(link => link.addEventListener("click", event => { event.preventDefault(); setView(link.dataset.go); }));
   $("openResultsButton").addEventListener("click", () => setView("results"));
   $("farmForm").addEventListener("submit", submitOptimization);
-  $("saveFarmButton").addEventListener("click", () => saveFarm(true));
+  $("saveFarmButton").addEventListener("click", saveFarmClicked);
+  $("authForm").addEventListener("submit", submitAuth);
+  $("authToggle").addEventListener("click", () => setRegistering(!registering));
+  $("signOutButton").addEventListener("click", signOut);
   $("runScenarioButton").addEventListener("click", submitScenario);
   $("scenarioStrategySelect").addEventListener("change", renderScenarioCropTable);
   $("compareRunsButton").addEventListener("click", compareSavedRuns);
@@ -1113,33 +1417,30 @@
     state.activeFarmId = $("farmSelect").value || null;
     saveState();
     const farm = activeFarm();
-    putProfile(farm || { name: "", district: "", season: "Kharif", inputs: defaultInputs });
+    loadFarmForm();
     updateFarmHeader();
+    $("formError").innerHTML = "";
     showMessage("formMessage", farm ? `Loaded ${farm.name}.` : "Add a farm name to create a new profile.");
     setView("configure");
   });
   $("newFarmButton").addEventListener("click", () => {
     state.activeFarmId = null;
     saveState();
-    putProfile({ name: "", district: "", season: "Kharif", inputs: defaultInputs });
+    putProfile(null);
     updateFarmHeader();
+    $("formError").innerHTML = "";
     showMessage("formMessage", "Enter a name and save to add this farm profile.");
     setView("configure");
   });
   document.querySelectorAll("#scenarioRain, #scenarioTemp, #scenarioHumidity, #scenarioWater, #scenarioBudget").forEach(input => input.addEventListener("input", () => {
-    if (!$("scenarioOutput").hidden) {
-      $("scenarioOutput").hidden = true;
-      scenarioResult = null;
+    if (!$("scenarioOutput").hidden || $("scenarioProgress").classList.contains("visible")) {
+      clearScenario();
+      $("runScenarioButton").disabled = false;
       showMessage("scenarioStatus", "Inputs changed. Compare again to refresh the results.");
     }
   }));
   $("todayLabel").textContent = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date());
-  if (!state.activeFarmId && state.farms.length) state.activeFarmId = state.farms[0].id;
-  if (state.runs.length) activeRun = state.runs[0];
-  if (activeFarm()) putProfile(activeFarm());
-  else putProfile({ name: "", district: "", season: "Kharif", inputs: defaultInputs });
-  updateFarmHeader();
-  renderDashboard();
+  start();
 })();
 </script>
 </body>
