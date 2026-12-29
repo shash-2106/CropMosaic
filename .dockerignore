@@ -5,6 +5,8 @@
 !gunicorn.conf.py
 !alembic.ini
 !index.html
+!i18n.js
+!i18n/**
 !favicon.png
 !cropmosaic/**
 !ml/**

@@ -23,6 +23,7 @@ It factors in:
 - **Crop-wise reliability & out-of-range warnings** backed by `model/model_metadata.json`
 - **Environmental What-If Scenario simulator** comparing baseline vs. modified climate/water inputs with Chart.js visualizations
 - **Responsive CropMosaic frontend** with browser-local farm profiles and optimization history, strategy trade-off charts, resource-limit utilization, and crop-wise portfolio details
+- **Interface in English and 11 Indian languages** (Hindi, Marathi, Kannada, Telugu, Tamil, Malayalam, Gujarati, Punjabi, Bengali, Odia, Assamese), chosen from the top bar and remembered in the browser. Wording lives in `i18n/`; the server and its calculations are unchanged
 - **Reproducible academic notebook** (`experiments/CropMosaic_Final.ipynb`) and verification report (`FINAL_VERIFICATION.md`)
 
 ## 🔧 Requirements

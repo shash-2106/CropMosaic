@@ -15,7 +15,10 @@ from .validation import ValidationError
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The only files served from disk. Everything else in the project stays private.
-PUBLIC_FILES = {"/": "index.html", "/favicon.png": "favicon.png"}
+LANGUAGE_CODES = ("hi", "mr", "kn", "te", "ta", "ml", "gu", "pa", "bn", "or", "as")
+PUBLIC_FILES = {"/": "index.html", "/i18n.js": "i18n.js", "/favicon.png": "favicon.png",
+                **{"/i18n/{}.js".format(code): "i18n/{}.js".format(code)
+                   for code in LANGUAGE_CODES}}
 log = logging.getLogger(__name__)
 
 

@@ -8,8 +8,9 @@
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/i18n.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -25,7 +26,7 @@
       --orange: #d17846;
       --blue: #6684a0;
       --shadow: 0 12px 36px rgba(27, 45, 33, .055);
-      font-family: "DM Sans", sans-serif;
+      font-family: "DM Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -35,7 +36,7 @@
     button:disabled { cursor: not-allowed; opacity: .58; }
     .shell { max-width: 1440px; margin: auto; padding: 0 42px; }
     .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-    .brand { display: flex; align-items: center; gap: 11px; font: 800 19px Manrope, sans-serif; letter-spacing: -.7px; }
+    .brand { display: flex; align-items: center; gap: 11px; font: 800 19px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; letter-spacing: -.7px; }
     .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; color: white; border-radius: 10px 10px 10px 3px; background: var(--green); }
     .brand-mark svg { width: 19px; }
     .top-actions { display: flex; align-items: center; gap: 18px; }
@@ -58,12 +59,12 @@
     .nav-link.active { font-weight: 700; }
     .nav-icon { width: 17px; text-align: center; font-size: 15px; }
     .sidebar-note { margin-top: 31px; padding: 15px; border-radius: 10px; background: #e9eee5; }
-    .sidebar-note strong { font: 700 11px Manrope, sans-serif; }
+    .sidebar-note strong { font: 700 11px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .sidebar-note p { margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
     main { min-width: 0; }
     .eyebrow { color: #72816e; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
     h1, h2, h3, p { margin-top: 0; }
-    h1 { margin: 7px 0 9px; font: 800 clamp(27px, 3vw, 37px)/1.16 Manrope, sans-serif; letter-spacing: -1.7px; overflow-wrap: anywhere; }
+    h1 { margin: 7px 0 9px; font: 800 clamp(27px, 3vw, 37px)/1.16 Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; letter-spacing: -1.7px; overflow-wrap: anywhere; }
     .intro { max-width: 640px; margin-bottom: 22px; color: var(--muted); font-size: 13px; line-height: 1.65; }
     .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 39px; padding: 0 15px; color: white; border: 1px solid var(--green); border-radius: 7px; background: var(--green); font-size: 11px; font-weight: 700; transition: .15s ease; }
     .button:hover:not(:disabled) { background: var(--green-dark); border-color: var(--green-dark); transform: translateY(-1px); }
@@ -77,24 +78,24 @@
     .metric { padding: 17px 20px; }
     .metric + .metric { border-left: 1px solid var(--line); }
     .metric-label { display: block; color: var(--muted); font-size: 10px; }
-    .metric-value { display: block; margin-top: 7px; font: 700 20px Manrope, sans-serif; letter-spacing: -.5px; }
+    .metric-value { display: block; margin-top: 7px; font: 700 20px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; letter-spacing: -.5px; }
     .metric-caption { display: block; margin-top: 4px; color: #8a958c; font-size: 10px; }
     .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 29px 0 13px; }
-    .section-heading h2 { margin: 0; font: 700 17px Manrope, sans-serif; letter-spacing: -.4px; }
+    .section-heading h2 { margin: 0; font: 700 17px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; letter-spacing: -.4px; }
     .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
     .section-heading a { color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(225px, .8fr); gap: 15px; align-items: stretch; }
     .panel { min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
     .chart-panel { padding: 18px 19px 13px; }
     .panel-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .panel-top h3 { margin: 0; font: 700 13px Manrope, sans-serif; }
+    .panel-top h3 { margin: 0; font: 700 13px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .panel-top p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
     .chart-wrap { position: relative; height: 295px; margin-top: 10px; }
     .chart-legend { display: flex; gap: 17px; padding-top: 4px; color: var(--muted); font-size: 10px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; }
     .strategy-panel { padding: 17px; }
-    .strategy-panel h3 { margin-bottom: 4px; font: 700 13px Manrope, sans-serif; }
+    .strategy-panel h3 { margin-bottom: 4px; font: 700 13px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .strategy-panel > p { margin-bottom: 14px; color: var(--muted); font-size: 10px; line-height: 1.5; }
     .strategy-choice { display: block; width: 100%; margin-top: 8px; padding: 11px; text-align: left; border: 1px solid var(--line); border-radius: 8px; background: white; transition: .15s; }
     .strategy-choice:hover, .strategy-choice.selected { border-color: #8eaa8f; background: #f6f9f4; }
@@ -108,7 +109,7 @@
     .strategy-pie-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 9px; background: white; }
     .strategy-pie-card.selected { border-color: #9db59b; box-shadow: inset 0 2px var(--green); }
     .strategy-pie-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .strategy-pie-head h3 { margin: 0; font: 700 12px Manrope, sans-serif; }
+    .strategy-pie-head h3 { margin: 0; font: 700 12px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .strategy-pie-head p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
     .strategy-pie-metrics { display: flex; flex-wrap: wrap; gap: 7px 12px; margin-top: 11px; padding-top: 9px; border-top: 1px solid #edf0ea; color: #536257; font-size: 9px; }
     .strategy-pie-wrap { position: relative; height: 205px; margin-top: 4px; }
@@ -127,12 +128,12 @@
     .section { margin-top: 30px; scroll-margin-top: 20px; }
     .allocation-panel { overflow: hidden; }
     .allocation-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 17px; border-bottom: 1px solid var(--line); }
-    .allocation-toolbar h3 { margin: 0; font: 700 13px Manrope, sans-serif; }
+    .allocation-toolbar h3 { margin: 0; font: 700 13px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .allocation-toolbar span { color: var(--muted); font-size: 10px; }
     .allocation-charts { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(220px, .85fr); gap: 12px; padding: 14px 15px 0; }
     .allocation-charts[hidden] { display: none; }
     .allocation-chart-card { min-width: 0; padding: 13px; border: 1px solid #edf0ea; border-radius: 8px; background: #fff; }
-    .allocation-chart-card h4 { margin: 0; font: 700 11px Manrope, sans-serif; }
+    .allocation-chart-card h4 { margin: 0; font: 700 11px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .allocation-chart-card p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
     .allocation-chart-wrap { position: relative; height: 205px; margin-top: 8px; }
     .allocation-bars { padding: 3px 17px 10px; }
@@ -166,7 +167,7 @@
     .history-compare-output { padding: 14px; }
     .history-compare-output:empty { display: none; }
     .form-panel { padding: 22px; }
-    .form-section-title { margin: 18px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--green); font: 700 11px Manrope, sans-serif; }
+    .form-section-title { margin: 18px 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--green); font: 700 11px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
     .field { min-width: 0; }
     .field label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: #45554a; font-size: 10px; font-weight: 600; }
@@ -186,22 +187,31 @@
     @keyframes indeterminate { from { transform: translateX(-10%); } to { transform: translateX(190%); } }
     .error-message { margin-top: 12px; padding: 12px; color: #863f36; border-radius: 6px; background: #fbefec; font-size: 11px; }
     .empty { padding: 26px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
-    .empty strong { display: block; margin-bottom: 5px; color: var(--ink); font: 700 13px Manrope, sans-serif; }
+    .empty strong { display: block; margin-bottom: 5px; color: var(--ink); font: 700 13px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .view { display: none; }
     .view.active { display: block; }
     .scenario-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: 16px; }
     .scenario-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .scenario-chart-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: white; }
-    .scenario-chart-card h3 { margin: 0; font: 700 11px Manrope, sans-serif; }
+    .scenario-chart-card h3 { margin: 0; font: 700 11px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .scenario-chart-wrap { position: relative; height: 220px; margin-top: 8px; }
     .scenario-result { padding: 15px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    .scenario-result h3 { margin-bottom: 12px; font: 700 12px Manrope, sans-serif; }
+    .scenario-result h3 { margin-bottom: 12px; font: 700 12px Manrope, "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Bengali", "Noto Sans Oriya", sans-serif; }
     .scenario-delta { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .scenario-delta div { padding: 10px; border-radius: 6px; background: #f6f8f4; }
     .scenario-delta span { display: block; color: var(--muted); font-size: 9px; }
     .scenario-delta strong { display: block; margin-top: 4px; font-size: 12px; }
     footer { padding: 17px 0; color: #929b93; border-top: 1px solid var(--line); font-size: 9px; line-height: 1.6; }
     [hidden] { display: none !important; }
+    .language-select { height: 32px; padding: 0 6px; color: var(--green-dark); border: 1px solid #d8e0d5; border-radius: 7px; background: white; font-size: 12px; }
+    #signOutButton { white-space: nowrap; }
+    @media (max-width: 480px) { .top-actions { gap: 8px; } .avatar { display: none; } }
+    /* Indic scripts: no tracking or tight leading, and nothing too small to read. */
+    html:not(:lang(en)) * { letter-spacing: 0 !important; }
+    html:not(:lang(en)) h1 { line-height: 1.35; }
+    html:not(:lang(en)) :is(.eyebrow, .nav-label, th, td, small, .field label, .field-note, .metric-label, .metric-caption, .run-sub, .run-metric, .callout, .candidate-copy, .strategy-pie-metrics, .strategy-pie-head p, .panel-top p, .section-heading p, .strategy-panel > p, .sidebar-note p, .chart-legend, .allocation-toolbar span, .allocation-chart-card p, .detail-metric span, footer) { font-size: 11px; line-height: 1.55; }
+    html:not(:lang(en)) .button { font-size: 12px; line-height: 1.4; }
+    html:not(:lang(en)) .nav-link { font-size: 13px; }
     .auth-panel { max-width: 420px; }
     .auth-panel .field { margin-bottom: 13px; }
     .signed-out .layout { display: block; }
@@ -296,7 +306,7 @@
         <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19.5 4.5c-7.2.1-12 2.4-12 7.1a4.2 4.2 0 0 0 4.2 4.2c4.8 0 7.1-4.8 7.8-11.3Z" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c2.4-4.1 5.2-6.7 9.7-9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         CropMosaic
       </a>
-      <div class="top-actions"><span class="status-dot">Optimization workspace</span><span class="avatar" id="avatar" aria-label="Farm workspace">CM</span><button class="button quiet small" type="button" id="signOutButton" hidden>Sign out</button></div>
+      <div class="top-actions"><select class="language-select" id="languageSelect" aria-label="Language"></select><span class="status-dot">Optimization workspace</span><span class="avatar" id="avatar" aria-label="Farm workspace">CM</span><button class="button quiet small" type="button" id="signOutButton" hidden>Sign out</button></div>
     </header>
     <div class="layout">
       <aside aria-label="Main navigation">
@@ -513,9 +523,25 @@
   let scenarioInputsRunId = null;
   let scenarioRequest = 0;
   const $ = id => document.getElementById(id);
+  const t = I18N.t;
+  // Text set from script is remembered as a function, so it can be redrawn in another language.
+  const liveText = new Map();
+  function live(element, render) {
+    liveText.set(element, render);
+    element.textContent = render();
+  }
+  function showError(id, render) {
+    const box = document.createElement("div");
+    box.className = "error-message";
+    $(id).replaceChildren(box);
+    live(box, render);
+  }
+  const reasonOf = error => error.describe ? error.describe() : I18N.server(error.message);
+  const cropNames = { rice: "Rice", maize: "Maize", cotton: "Cotton", pigeonpeas: "Pigeonpea (tur)", mungbean: "Mungbean (moong)", blackgram: "Blackgram (urad)", chickpea: "Chickpea (gram)", lentil: "Lentil (masur)" };
+  const cropName = key => I18N.language === "en" || !cropNames[key] ? key : t(cropNames[key]);
   const nfmt = (value, digits = 0) => {
     const number = Number(value);
-    return Number.isFinite(number) ? number.toLocaleString(undefined, { maximumFractionDigits: digits }) : "—";
+    return Number.isFinite(number) ? number.toLocaleString(I18N.locale, { maximumFractionDigits: digits }) : "—";
   };
   const money = value => Number(value) < 0 ? `−₹${nfmt(Math.abs(Number(value)))}` : `₹${nfmt(value)}`;
   const signedMoney = value => `${Number(value) > 0 ? "+" : Number(value) < 0 ? "−" : ""}${money(Math.abs(Number(value)))}`;
@@ -556,11 +582,11 @@
     const several = plots.length > 1; // never collapse a multi-plot farm into one plot
     $("irrigation").disabled = several;
     $("farmArea").readOnly = several;
-    $("areaNote").textContent = several ? `Total of ${plots.length} plots` : "Farm measurement";
+    live($("areaNote"), () => several ? t("Total of {count} plots", { count: plots.length }) : t("Farm measurement"));
     const inputs = { ...defaultInputs, ...(run && run.payload || {}) };
     if (farm) inputs.farm_area = farm.total_area_ha;
     for (const [key, id] of Object.entries(inputIds)) $(id).value = inputs[key];
-    $("configTitle").textContent = farm ? `Update ${farm.name}.` : "Set up your farm.";
+    live($("configTitle"), () => farm ? t("Update {farm}.", { farm: farm.name }) : t("Set up your farm."));
   }
   async function loadFarmForm() {
     const farm = activeFarm();
@@ -571,10 +597,10 @@
       const run = await fetchRun(latest.run_id);
       if (activeFarm() === farm) putProfile(farm, run);
     } catch (error) {
-      if (!error.stale) showMessage("formMessage", `Could not load the last inputs for this farm. ${error.message}`);
+      if (!error.stale) showMessage("formMessage", "Could not load the last inputs for this farm. {reason}", () => ({ reason: reasonOf(error) }));
     }
   }
-  function showMessage(id, text) { $(id).textContent = text; }
+  function showMessage(id, key, params) { live($(id), () => t(key, typeof params === "function" ? params() : params)); }
   function setView(view) {
     if (!state.user) view = "auth";
     $("shell").classList.toggle("signed-out", !state.user);
@@ -592,13 +618,13 @@
   function updateFarmHeader() {
     const farm = activeFarm();
     const select = $("farmSelect");
-    select.innerHTML = `<option value="">My farm · setup</option>${state.farms.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("")}`;
+    select.innerHTML = `<option value="">${t("My farm · setup")}</option>${state.farms.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("")}`;
     select.value = farm ? farm.id : "";
-    $("activeFarmLocation").textContent = farm ? [farm.district, farm.state].filter(Boolean).join(", ") || "Farm profile" : "Set up a farm profile";
+    live($("activeFarmLocation"), () => farm ? [farm.district, farm.state].filter(Boolean).join(", ") || t("Farm profile") : t("Set up a farm profile"));
     $("farmCount").textContent = nfmt(state.farms.length);
     const name = state.user && state.user.name || "";
     $("avatar").textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("") || "CM";
-    $("avatar").setAttribute("aria-label", name ? `Signed in as ${name}` : "Farm workspace");
+    $("avatar").setAttribute("aria-label", name ? t("Signed in as {name}", { name }) : t("Farm workspace"));
     $("signOutButton").hidden = !state.user;
   }
   async function saveFarm() {
@@ -630,7 +656,7 @@
     state.activeFarmId = saved.id;
     saveState();
     updateFarmHeader();
-    $("configTitle").textContent = `Update ${saved.name}.`;
+    live($("configTitle"), () => t("Update {farm}.", { farm: saved.name }));
     return saved;
   }
   async function saveFarmClicked() {
@@ -640,7 +666,7 @@
       if (await saveFarm()) showMessage("formMessage", "Farm saved to your account.");
     } catch (error) {
       if (error.stale) return;
-      $("formError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      showError("formError", () => reasonOf(error));
       showMessage("formMessage", "The farm could not be saved.");
     } finally {
       $("saveFarmButton").disabled = $("runButton").disabled = false;
@@ -648,10 +674,10 @@
   }
   function errorMessage(body, status) {
     const error = body && body.error;
-    if (typeof error === "string" && error) return error;
-    const message = (error && error.message) || (body && body.message) || `Request failed (${status}).`;
-    const fields = Object.entries((error && error.fields) || {}).map(([name, text]) => `${name}: ${text}`);
-    return [message, ...fields].join(" ");
+    if (typeof error === "string" && error) return I18N.server(error);
+    const message = (error && error.message) || (body && body.message);
+    const fields = Object.entries((error && error.fields) || {}).map(([name, text]) => `${I18N.field(name)}: ${I18N.server(text)}`);
+    return [message ? I18N.server(message) : t("Request failed ({status}).", { status }), ...fields].join(" ");
   }
   async function api(method, path, payload) {
     const mine = account;
@@ -666,7 +692,7 @@
     }
     if (response) { try { body = await response.json(); } catch (error) { body = null; } }
     if (mine !== account) throw Object.assign(new Error("Signed out."), { stale: true });
-    if (!response) throw new Error("Could not reach the CropMosaic server. Check that the backend is running and try again.");
+    if (!response) throw new Error("Could not reach the CropMosaic server. Check that the backend is running and try again.");  // translated when shown
     if (!response.ok) {
       const code = body && body.error && body.error.code;
       if (code === "not_authenticated" && state.user) {
@@ -674,9 +700,13 @@
         throw Object.assign(new Error("Session ended."), { stale: true });
       }
       if (code === "csrf_failed") { start(); throw Object.assign(new Error("Session changed."), { stale: true }); }
-      throw Object.assign(new Error(body ? errorMessage(body, response.status) : `The server returned an unreadable response (${response.status}).`), { status: response.status });
+      const describe = () => body ? errorMessage(body, response.status) : t("The server returned an unreadable response ({status}).", { status: response.status });
+      throw Object.assign(new Error(describe()), { status: response.status, describe });
     }
-    if (!body) throw new Error(`The server returned an unreadable response (${response.status}).`);
+    if (!body) {
+      const describe = () => t("The server returned an unreadable response ({status}).", { status: response.status });
+      throw Object.assign(new Error(describe()), { describe });
+    }
     return body;
   }
   function toRun(data) {
@@ -716,7 +746,7 @@
       yieldSource: inputs.yield_source || "model",
       farm: {
         id: data.farm_id,
-        name: summary && summary.farm_name || farm && farm.name || "Farm",
+        name: summary && summary.farm_name || farm && farm.name || "",
         district: inputs.location && inputs.location.district
       },
       payload: {
@@ -743,7 +773,7 @@
     state.runs = data.items;
     state.total = data.total;
   }
-  function showSignedOut(message) {
+  function showSignedOut(message, render) {
     account += 1;
     openRequest += 1;
     state = emptyState();
@@ -756,7 +786,7 @@
     $("farmForm").reset();
     $("authForm").reset();
     placeholders = placeholders || accountContent.map(id => [id, document.getElementById(id).innerHTML]);
-    for (const [id, html] of placeholders) $(id).innerHTML = html;
+    for (const [id, html] of placeholders) { liveText.delete($(id)); $(id).innerHTML = html; I18N.apply($(id)); }
     for (const id of ["scenarioRain", "scenarioTemp", "scenarioHumidity", "scenarioWater", "scenarioBudget"]) { $(id).value = ""; $(id).disabled = false; }
     updateFarmHeader();
     renderDashboard();
@@ -765,7 +795,8 @@
     $("progressState").classList.remove("visible");
     $("runButton").disabled = $("saveFarmButton").disabled = false;
     $("runScenarioButton").disabled = true;
-    $("authError").innerHTML = message ? `<div class="error-message">${escapeHtml(message)}</div>` : "";
+    $("authError").innerHTML = "";
+    if (message || render) showError("authError", render || (() => t(message)));
     $("authSubmit").disabled = false;
     setView("auth");
   }
@@ -794,19 +825,19 @@
       await enter(await api("GET", "/auth/me"));
     } catch (error) {
       if (error.stale) return;
-      showSignedOut(error.status === 401 ? "" : error.message);
+      showSignedOut("", error.status === 401 ? null : () => reasonOf(error));
     }
   }
   function setRegistering(value) {
     registering = value;
-    $("authTitle").textContent = value ? "Create your account." : "Sign in.";
+    live($("authTitle"), () => t(value ? "Create your account." : "Sign in."));
     $("authNameField").hidden = !value;
     $("authName").required = value;
     $("authPasswordHint").hidden = !value;
     $("authPassword").minLength = value ? 10 : 0;
     $("authPassword").autocomplete = value ? "new-password" : "current-password";
-    $("authSubmit").textContent = value ? "Create account" : "Sign in";
-    $("authToggle").textContent = value ? "I already have an account" : "Create an account";
+    live($("authSubmit"), () => t(value ? "Create account" : "Sign in"));
+    live($("authToggle"), () => t(value ? "I already have an account" : "Create an account"));
     $("authError").innerHTML = "";
   }
   async function submitAuth(event) {
@@ -823,7 +854,7 @@
     } catch (error) {
       if (error.stale) return;
       if (state.user) showSignedOut(""); // signed in, but the workspace did not load
-      $("authError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      showError("authError", () => reasonOf(error));
     } finally {
       $("authSubmit").disabled = false;
     }
@@ -834,7 +865,7 @@
       await api("POST", "/auth/logout");
       showSignedOut("");
     } catch (error) {
-      if (!error.stale) window.alert(`Could not sign out. ${error.message}`);
+      if (!error.stale) window.alert(t("Could not sign out. {reason}", { reason: reasonOf(error) }));
     } finally {
       $("signOutButton").disabled = false;
     }
@@ -860,9 +891,9 @@
   }
   function noPlantingReason(run) {
     if (!run || run.status === "completed") return "";
-    if (run.status === "no_feasible_planting") return `Nothing can be planted because ${Number(run.payload.water_limit) === 0 ? "the water limit" : "the budget"} is zero.`;
-    const names = run.result.crops.filter(crop => crop.reason !== "Not selected.").map(crop => crop.display_name).join(" and ");
-    return `Planting is not advised: ${run.season} crops here (${names}) are expected to lose money at these values, so every plan is zero. Try the other season under Farm setup.`;
+    if (run.status === "no_feasible_planting") return t(Number(run.payload.water_limit) === 0 ? "Nothing can be planted because the water limit is zero." : "Nothing can be planted because the budget is zero.");
+    const names = run.result.crops.filter(crop => crop.reason !== "Not selected.").map(crop => t(crop.display_name)).join(t(" and "));
+    return t("Planting is not advised: {season} crops here ({names}) are expected to lose money at these values, so every plan is zero. Try the other season under Farm setup.", { season: t(run.season), names });
   }
   function drawPareto(result, chartId, emptyId) {
     const portfolios = portfoliosOf(result);
@@ -871,8 +902,10 @@
     const empty = $(emptyId);
     if (empty) {
       empty.style.display = points.length ? "none" : "grid";
-      empty.dataset.initial = empty.dataset.initial || empty.innerHTML;
-      empty.innerHTML = reason ? "<strong>No plan to plot</strong>Nothing is planted in this run." : empty.dataset.initial;
+      const [title, text] = reason ? ["No plan to plot", "Nothing is planted in this run."]
+        : emptyId === "chartEmpty" ? ["Your portfolio frontier starts here", "Submit farm conditions to see the optimizer's returned strategies plotted by water and profit."]
+        : ["No optimization results yet", "Run an optimization from Farm setup."];
+      empty.innerHTML = `<strong>${t(title)}</strong>${t(text)}`;
     }
     if (!points.length) destroyChart(chartId);
     const canvas = $(chartId);
@@ -881,14 +914,14 @@
     createChart(chartId, {
       type: "scatter",
       data: { datasets: points.map(point => ({
-        label: strategyMeta[point.key].label,
+        label: t(strategyMeta[point.key].label),
         data: [{ x: point.x, y: point.y, strategy: point.key }],
         backgroundColor: strategyMeta[point.key].color,
         borderColor: "#fff",
         borderWidth: 2,
         pointRadius: point.key === selectedStrategy ? 9 : 7,
         pointHoverRadius: 11
-      })).concat(others.length ? [{ label: "Other plans", data: others, backgroundColor: "#c3cbc0", borderWidth: 0, pointRadius: 3, pointHoverRadius: 4, order: 1 }] : []) },
+      })).concat(others.length ? [{ label: t("Other plans"), data: others, backgroundColor: "#c3cbc0", borderWidth: 0, pointRadius: 3, pointHoverRadius: 4, order: 1 }] : []) },
       options: {
         responsive: true, maintainAspectRatio: false, onClick: (event, elements) => {
           const hit = elements.find(element => points[element.datasetIndex]);
@@ -899,11 +932,11 @@
         },
         plugins: {
           legend: { display: false },
-          tooltip: { callbacks: { title: items => items[0].raw.strategy ? strategyMeta[items[0].raw.strategy].label : "Other plan", label: item => ` ${nfmt(item.raw.x)} m³ water · ${money(item.raw.y)} profit` } }
+          tooltip: { callbacks: { title: items => items[0].raw.strategy ? t(strategyMeta[items[0].raw.strategy].label) : t("Other plan"), label: item => ` ${t("{water} m³ water · {profit} profit", { water: nfmt(item.raw.x), profit: money(item.raw.y) })}` } }
         },
         scales: {
-          x: { title: { display: true, text: "Water consumption (m³)", color: "#6f7b72", font: { family: "DM Sans", size: 10 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", callback: value => nfmt(value) } },
-          y: { title: { display: true, text: "Estimated profit (₹)", color: "#6f7b72", font: { family: "DM Sans", size: 10 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", callback: value => `₹${nfmt(value)}` } }
+          x: { title: { display: true, text: t("Water consumption (m³)"), color: "#6f7b72", font: { family: "DM Sans", size: 10 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", callback: value => nfmt(value) } },
+          y: { title: { display: true, text: t("Estimated profit (₹)"), color: "#6f7b72", font: { family: "DM Sans", size: 10 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", callback: value => `₹${nfmt(value)}` } }
         }
       }
     });
@@ -911,11 +944,11 @@
   function renderStrategyChoices(containerId, result) {
     const container = $(containerId);
     const portfolios = portfoliosOf(result);
-    if (!Object.keys(portfolios).length) { container.innerHTML = '<div class="empty">Strategies appear after a completed optimization.</div>'; return; }
+    if (!Object.keys(portfolios).length) { container.innerHTML = `<div class="empty">${t("Strategies appear after a completed optimization.")}</div>`; return; }
     if (!portfolios[selectedStrategy]) selectedStrategy = Object.keys(portfolios)[0];
     container.innerHTML = Object.entries(portfolios).map(([key, item]) => {
       const meta = strategyMeta[key];
-      return `<button type="button" class="strategy-choice ${selectedStrategy === key ? "selected" : ""}" data-strategy="${key}"><span class="strategy-choice-top"><strong>${meta.label}</strong><span class="value">${money(item.profit)}<small> profit</small></span></span><small>${meta.subtitle} · ${nfmt(item.water)} m³ water</small></button>`;
+      return `<button type="button" class="strategy-choice ${selectedStrategy === key ? "selected" : ""}" data-strategy="${key}"><span class="strategy-choice-top"><strong>${t(meta.label)}</strong><span class="value">${money(item.profit)}<small> ${t("profit")}</small></span></span><small>${t(meta.subtitle)} · ${t("{water} m³ water", { water: nfmt(item.water) })}</small></button>`;
     }).join("");
     container.querySelectorAll("[data-strategy]").forEach(button => button.addEventListener("click", () => {
       selectedStrategy = button.dataset.strategy;
@@ -929,7 +962,7 @@
     const keys = ["conservative", "balanced", "aggressive"].filter(key => portfolios[key]);
     if (!keys.length) {
       for (const key of Object.keys(strategyMeta)) destroyChart(`strategyPie-${key}`);
-      container.innerHTML = '<div class="empty strategy-pie-empty"><strong>Crop mix charts appear after an optimization</strong>Each returned strategy will have its own allocation pie chart.</div>';
+      container.innerHTML = `<div class="empty strategy-pie-empty"><strong>${t("Crop mix charts appear after an optimization")}</strong>${t("Each returned strategy will have its own allocation pie chart.")}</div>`;
       return;
     }
     container.innerHTML = keys.map(key => {
@@ -938,9 +971,9 @@
       const planted = allocations.reduce((sum, row) => sum + Number(row.hectares || 0), 0);
       const cropsCount = allocations.filter(row => Number(row.hectares) > 0).length;
       return `<article class="strategy-pie-card ${key === selectedStrategy ? "selected" : ""}">
-        <div class="strategy-pie-head"><div><h3>${strategyMeta[key].label}</h3><p>${strategyMeta[key].subtitle}</p></div><button class="button secondary small" type="button" data-pie-strategy="${key}">${key === selectedStrategy ? "Selected" : "Inspect"}</button></div>
-        <div class="strategy-pie-metrics"><span>${cropsCount} crops · ${nfmt(planted, 2)} ha planted</span><span>${money(item.profit)} profit</span><span>${nfmt(item.water)} m³ water</span></div>
-        <div class="strategy-pie-wrap"><canvas id="strategyPie-${key}" role="img" aria-label="${strategyMeta[key].label} crop allocation pie chart"></canvas></div>
+        <div class="strategy-pie-head"><div><h3>${t(strategyMeta[key].label)}</h3><p>${t(strategyMeta[key].subtitle)}</p></div><button class="button secondary small" type="button" data-pie-strategy="${key}">${t(key === selectedStrategy ? "Selected" : "Inspect")}</button></div>
+        <div class="strategy-pie-metrics"><span>${t("{count} crops · {planted} ha planted", { count: cropsCount, planted: nfmt(planted, 2) })}</span><span>${t("{profit} profit", { profit: money(item.profit) })}</span><span>${t("{water} m³ water", { water: nfmt(item.water) })}</span></div>
+        <div class="strategy-pie-wrap"><canvas id="strategyPie-${key}" role="img" aria-label="${t("{strategy} crop allocation pie chart", { strategy: t(strategyMeta[key].label) })}"></canvas></div>
       </article>`;
     }).join("");
     keys.forEach(key => {
@@ -949,11 +982,11 @@
       const farmArea = Number(activeRun && activeRun.payload && activeRun.payload.farm_area || 0);
       const planted = allocations.reduce((sum, row) => sum + Number(row.hectares), 0);
       const unallocated = Math.max(0, farmArea - planted);
-      const labels = allocations.map(row => row.crop);
+      const labels = allocations.map(row => cropName(row.crop));
       const values = allocations.map(row => Number(row.hectares));
       const colors = allocations.map(row => cropColors[String(row.crop).toLowerCase()] || "#7e8d7e");
       if (unallocated > 0.001) {
-        labels.push("Unallocated");
+        labels.push(t("Unallocated"));
         values.push(unallocated);
         colors.push(cropColors.unallocated);
       }
@@ -965,7 +998,7 @@
           responsive: true, maintainAspectRatio: false, cutout: "54%",
           plugins: {
             legend: { position: "right", labels: { color: "#536257", boxWidth: 9, boxHeight: 9, padding: 9, font: { family: "DM Sans", size: 9 } } },
-            tooltip: { callbacks: { label: point => ` ${point.label}: ${nfmt(point.raw, 2)} ha (${nfmt(farmArea > 0 ? point.raw / farmArea * 100 : 0, 1)}% of farm)` } }
+            tooltip: { callbacks: { label: point => ` ${t("{label}: {ha} ha ({pct}% of farm)", { label: point.label, ha: nfmt(point.raw, 2), pct: nfmt(farmArea > 0 ? point.raw / farmArea * 100 : 0, 1) })}` } }
           }
         }
       });
@@ -979,7 +1012,7 @@
   function populateRunComparison() {
     const first = $("compareRunA");
     const second = $("compareRunB");
-    const options = state.runs.map(run => `<option value="${escapeHtml(run.run_id)}">${escapeHtml(run.farm_name)} · ${escapeHtml(new Date(run.created_at).toLocaleString())}${run.parent_run_id ? " · scenario" : ""}</option>`).join("");
+    const options = state.runs.map(run => `<option value="${escapeHtml(run.run_id)}">${escapeHtml(run.farm_name)} · ${escapeHtml(new Date(run.created_at).toLocaleString(I18N.locale))}${run.parent_run_id ? ` · ${t("scenario")}` : ""}</option>`).join("");
     first.innerHTML = options;
     second.innerHTML = options;
     if (state.runs.length > 1) {
@@ -988,40 +1021,40 @@
     }
     $("compareRunsButton").disabled = state.runs.length < 2;
     $("runComparison").innerHTML = state.runs.length < 2
-      ? '<div class="empty">Save at least two optimization runs to compare their outcomes.</div>'
+      ? `<div class="empty">${t("Save at least two optimization runs to compare their outcomes.")}</div>`
       : "";
   }
   async function compareSavedRuns() {
     const ids = [$("compareRunA").value, $("compareRunB").value];
     const output = $("runComparison");
     if (!ids[0] || !ids[1]) {
-      output.innerHTML = '<div class="error-message">Choose two saved runs to compare.</div>';
+      showError("runComparison", () => t("Choose two saved runs to compare."));
       return;
     }
     if (ids[0] === ids[1]) {
-      output.innerHTML = '<div class="error-message">Choose two different runs for a meaningful comparison.</div>';
+      showError("runComparison", () => t("Choose two different runs for a meaningful comparison."));
       return;
     }
     let earlier, later;
     try {
       [earlier, later] = await Promise.all(ids.map(fetchRun));
     } catch (error) {
-      if (!error.stale) output.innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      if (!error.stale) showError("runComparison", () => reasonOf(error));
       return;
     }
     if (ids[0] !== $("compareRunA").value || ids[1] !== $("compareRunB").value) return;
     const conditionSummary = run => {
       const input = run.payload || {};
-      return `${nfmt(input.farm_area, 2)} ha · ${nfmt(input.water_limit)} m³ water · ${money(input.budget)} budget`;
+      return `${nfmt(input.farm_area, 2)} ${t("ha")} · ${t("{water} m³ water", { water: nfmt(input.water_limit) })} · ${t("{budget} budget", { budget: money(input.budget) })}`;
     };
     const strategies = ["conservative", "balanced", "aggressive"];
     const rows = strategies.map(key => {
       const before = portfoliosOf(earlier.result)[key];
       const after = portfoliosOf(later.result)[key];
       if (!before || !after) return "";
-      return `<tr><td>${strategyMeta[key].label}</td><td>${money(before.profit)}</td><td>${money(after.profit)}</td><td>${signedMoney(Number(after.profit) - Number(before.profit))}</td><td>${nfmt(before.water)} → ${nfmt(after.water)} m³</td><td>${nfmt(before.expected_production_tonnes, 2)} → ${nfmt(after.expected_production_tonnes, 2)} t</td></tr>`;
+      return `<tr><td>${t(strategyMeta[key].label)}</td><td>${money(before.profit)}</td><td>${money(after.profit)}</td><td>${signedMoney(Number(after.profit) - Number(before.profit))}</td><td>${nfmt(before.water)} → ${nfmt(after.water)} ${t("m³")}</td><td>${nfmt(before.expected_production_tonnes, 2)} → ${nfmt(after.expected_production_tonnes, 2)} ${t("t")}</td></tr>`;
     }).join("");
-    output.innerHTML = `<div class="callout">${escapeHtml((earlier.farm || {}).name || "Farm")} (${escapeHtml(new Date(earlier.createdAt).toLocaleString())}): ${escapeHtml(conditionSummary(earlier))}<br>${escapeHtml((later.farm || {}).name || "Farm")} (${escapeHtml(new Date(later.createdAt).toLocaleString())}): ${escapeHtml(conditionSummary(later))}<br>Comparisons are between saved model estimates; changes in input conditions may differ between runs.</div><div class="table-panel" style="margin-top:12px"><table><thead><tr><th>Strategy</th><th>Earlier profit</th><th>Later profit</th><th>Profit change</th><th>Water earlier → later</th><th>Production earlier → later</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">The selected runs do not contain matching strategies.</td></tr>'}</tbody></table></div>`;
+    output.innerHTML = `<div class="callout">${escapeHtml((earlier.farm || {}).name || t("Farm"))} (${escapeHtml(new Date(earlier.createdAt).toLocaleString(I18N.locale))}): ${escapeHtml(conditionSummary(earlier))}<br>${escapeHtml((later.farm || {}).name || t("Farm"))} (${escapeHtml(new Date(later.createdAt).toLocaleString(I18N.locale))}): ${escapeHtml(conditionSummary(later))}<br>${t("Comparisons are between saved model estimates; changes in input conditions may differ between runs.")}</div><div class="table-panel" style="margin-top:12px"><table><thead><tr>${["Strategy", "Earlier profit", "Later profit", "Profit change", "Water earlier → later", "Production earlier → later"].map(heading => `<th>${t(heading)}</th>`).join("")}</tr></thead><tbody>${rows || `<tr><td colspan="6" class="empty">${t("The selected runs do not contain matching strategies.")}</td></tr>`}</tbody></table></div>`;
   }
   function renderStrategyDetail(containerId, item, payload) {
     const container = $(containerId);
@@ -1031,14 +1064,14 @@
     const waterUse = percentOf(item.water, payload && payload.water_limit);
     const budgetUse = percentOf(item.cultivation_cost, payload && payload.budget);
     const landUse = percentOf(planted, area);
-    const meter = (label, used, limit, percentage, unit) => `<div class="detail-metric resource-meter"><div class="resource-meter-head"><span>${label}</span><strong class="${percentage !== null && percentage <= 100.01 ? "within-limits" : "over-limit"}">${percentage === null ? "Limit unavailable" : `${nfmt(percentage, 1)}% used`}</strong></div><progress max="100" value="${percentage === null ? 0 : Math.min(100, Math.max(0, percentage))}" aria-label="${label}: ${percentage === null ? "limit unavailable" : `${nfmt(percentage, 1)} percent used`}"></progress><small>${nfmt(used, 2)} / ${nfmt(limit, 2)} ${unit}</small></div>`;
+    const meter = (label, used, limit, percentage, unit) => `<div class="detail-metric resource-meter"><div class="resource-meter-head"><span>${t(label)}</span><strong class="${percentage !== null && percentage <= 100.01 ? "within-limits" : "over-limit"}">${percentage === null ? t("Limit unavailable") : t("{pct}% used", { pct: nfmt(percentage, 1) })}</strong></div><progress max="100" value="${percentage === null ? 0 : Math.min(100, Math.max(0, percentage))}" aria-label="${t(label)}: ${percentage === null ? t("limit unavailable") : t("{pct}% used", { pct: nfmt(percentage, 1) })}"></progress><small>${nfmt(used, 2)} / ${nfmt(limit, 2)} ${t(unit)}</small></div>`;
     container.innerHTML = `<div class="detail-metrics">
-      <div class="detail-metric"><span>Estimated profit</span><strong>${money(item.profit)}</strong></div>
-      <div class="detail-metric"><span>Water use</span><strong>${nfmt(item.water)} m³</strong></div>
-      <div class="detail-metric"><span>Expected revenue</span><strong>${money(item.revenue)}</strong></div>
-      <div class="detail-metric"><span>Cultivation cost</span><strong>${money(item.cultivation_cost)}</strong></div>
-      <div class="detail-metric"><span>Expected production</span><strong>${nfmt(item.expected_production_tonnes, 2)} t</strong></div>
-      <div class="detail-metric"><span>Land planted</span><strong>${nfmt(planted, 2)} / ${nfmt(area, 2)} ha</strong></div>
+      <div class="detail-metric"><span>${t("Estimated profit")}</span><strong>${money(item.profit)}</strong></div>
+      <div class="detail-metric"><span>${t("Water use")}</span><strong>${nfmt(item.water)} ${t("m³")}</strong></div>
+      <div class="detail-metric"><span>${t("Expected revenue")}</span><strong>${money(item.revenue)}</strong></div>
+      <div class="detail-metric"><span>${t("Cultivation cost")}</span><strong>${money(item.cultivation_cost)}</strong></div>
+      <div class="detail-metric"><span>${t("Expected production")}</span><strong>${nfmt(item.expected_production_tonnes, 2)} ${t("t")}</strong></div>
+      <div class="detail-metric"><span>${t("Land planted")}</span><strong>${nfmt(planted, 2)} / ${nfmt(area, 2)} ${t("ha")}</strong></div>
       ${meter("Land allocated", planted, area, landUse, "ha")}
       ${meter("Water limit", item.water, payload && payload.water_limit, waterUse, "m³")}
       ${meter("Budget utilized", item.cultivation_cost, payload && payload.budget, budgetUse, "₹")}
@@ -1048,8 +1081,8 @@
     const item = selectedPortfolio(result);
     const container = $("allocationBars");
     if (!item) {
-      container.innerHTML = '<div class="empty">Your selected portfolio allocation will appear here.</div>';
-      $("landUseSummary").textContent = "No allocation selected";
+      container.innerHTML = `<div class="empty">${t("Your selected portfolio allocation will appear here.")}</div>`;
+      showMessage("landUseSummary", "No allocation selected");
       $("allocationCharts").hidden = true;
       destroyChart("allocationBarChart");
       destroyChart("allocationPieChart");
@@ -1058,11 +1091,11 @@
     const allocations = item.allocations || [];
     const total = Number(activeRun && activeRun.payload && activeRun.payload.farm_area || 0);
     const planted = allocations.reduce((sum, row) => sum + Number(row.hectares || 0), 0);
-    $("landUseSummary").textContent = `${nfmt(planted, 2)} ha planted${total > planted ? ` · ${nfmt(total - planted, 2)} ha unallocated` : ""}`;
-    $("selectedStrategyLabel").textContent = (strategyMeta[selectedStrategy] || {}).label || "";
-    $("allocationSubtitle").textContent = `${(strategyMeta[selectedStrategy] || {}).subtitle || ""} · up to five crops per portfolio`;
+    live($("landUseSummary"), () => `${t("{planted} ha planted", { planted: nfmt(planted, 2) })}${total > planted ? ` · ${t("{free} ha unallocated", { free: nfmt(total - planted, 2) })}` : ""}`);
+    $("selectedStrategyLabel").textContent = t((strategyMeta[selectedStrategy] || {}).label || "");
+    $("allocationSubtitle").textContent = t("{subtitle} · up to five crops per portfolio", { subtitle: t((strategyMeta[selectedStrategy] || {}).subtitle || "") });
     if (!allocations.length) {
-      container.innerHTML = '<div class="empty">No crops were allocated in this returned portfolio.</div>';
+      container.innerHTML = `<div class="empty">${t("No crops were allocated in this returned portfolio.")}</div>`;
       $("allocationCharts").hidden = true;
       destroyChart("allocationBarChart");
       destroyChart("allocationPieChart");
@@ -1071,7 +1104,7 @@
     renderAllocationCharts(allocations, total);
     container.innerHTML = allocations.map(row => {
       const percentage = total > 0 ? Math.max(0, Math.min(100, Number(row.hectares || 0) / total * 100)) : Number(row.percentage || 0);
-      return `<div class="crop-row"><div class="crop-name">${escapeHtml(row.crop)}<small>${nfmt(percentage, 1)}% of farm area</small></div><div class="bar-track" aria-label="${escapeHtml(row.crop)} uses ${nfmt(percentage, 1)} percent of farm"><div class="bar-fill" style="width:${percentage}%"></div></div><div class="crop-area">${nfmt(row.hectares, 2)} ha</div><div class="crop-profit">${money(row.estimated_profit)}<small>estimated profit</small></div></div>`;
+      return `<div class="crop-row"><div class="crop-name">${escapeHtml(cropName(row.crop))}<small>${t("{pct}% of farm area", { pct: nfmt(percentage, 1) })}</small></div><div class="bar-track" aria-label="${escapeHtml(t("{crop} uses {pct} percent of farm", { crop: cropName(row.crop), pct: nfmt(percentage, 1) }))}"><div class="bar-fill" style="width:${percentage}%"></div></div><div class="crop-area">${nfmt(row.hectares, 2)} ${t("ha")}</div><div class="crop-profit">${money(row.estimated_profit)}<small>${t("estimated profit")}</small></div></div>`;
     }).join("");
   }
   function renderAllocationCharts(allocations, farmArea) {
@@ -1080,11 +1113,11 @@
     const rows = allocations.filter(row => Number(row.hectares) > 0).slice().sort((a, b) => Number(b.hectares) - Number(a.hectares));
     const planted = rows.reduce((sum, row) => sum + Number(row.hectares), 0);
     const unallocated = Math.max(0, Number(farmArea) - planted);
-    const labels = rows.map(row => row.crop);
+    const labels = rows.map(row => cropName(row.crop));
     const values = rows.map(row => Number(row.hectares));
     const colors = rows.map((row, index) => palette[index % palette.length]);
     if (unallocated > 0.001) {
-      labels.push("Unallocated");
+      labels.push(t("Unallocated"));
       values.push(unallocated);
       colors.push("#e3e8df");
     }
@@ -1096,12 +1129,12 @@
     }
     createChart("allocationBarChart", {
       type: "bar",
-      data: { labels: rows.map(row => row.crop), datasets: [{ label: "Allocated land", data: rows.map(row => Number(row.hectares)), backgroundColor: rows.map((row, index) => palette[index % palette.length]), borderRadius: 4, maxBarThickness: 22 }] },
+      data: { labels: rows.map(row => cropName(row.crop)), datasets: [{ label: t("Allocated land"), data: rows.map(row => Number(row.hectares)), backgroundColor: rows.map((row, index) => palette[index % palette.length]), borderRadius: 4, maxBarThickness: 22 }] },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => ` ${nfmt(item.raw, 2)} ha` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => ` ${nfmt(item.raw, 2)} ${t("ha")}` } } },
         scales: {
-          x: { beginAtZero: true, title: { display: true, text: "Allocated land (ha)", color: "#6f7b72", font: { family: "DM Sans", size: 9 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", font: { size: 9 } } },
+          x: { beginAtZero: true, title: { display: true, text: t("Allocated land (ha)"), color: "#6f7b72", font: { family: "DM Sans", size: 9 } }, grid: { color: "#eef1eb" }, ticks: { color: "#78847b", font: { size: 9 } } },
           y: { grid: { display: false }, ticks: { color: "#536257", font: { size: 9 } } }
         }
       }
@@ -1113,7 +1146,7 @@
         responsive: true, maintainAspectRatio: false, cutout: "58%",
         plugins: {
           legend: { position: "bottom", labels: { color: "#536257", boxWidth: 9, boxHeight: 9, padding: 10, font: { family: "DM Sans", size: 9 } } },
-          tooltip: { callbacks: { label: item => ` ${item.label}: ${nfmt(item.raw, 2)} ha (${nfmt(farmArea > 0 ? item.raw / farmArea * 100 : 0, 1)}%)` } }
+          tooltip: { callbacks: { label: item => ` ${item.label}: ${nfmt(item.raw, 2)} ${t("ha")} (${nfmt(farmArea > 0 ? item.raw / farmArea * 100 : 0, 1)}%)` } }
         }
       }
     });
@@ -1121,21 +1154,21 @@
   function renderDashboardResult() {
     const result = activeResult();
     if (!result) {
-      $("frontSubtitle").textContent = "Run an optimization to explore the returned strategies.";
-      $("frontRunLabel").textContent = "NO ACTIVE RUN";
-      $("strategyChoices").innerHTML = '<div class="empty">Strategies appear after a run.</div>';
-      $("strategyDetail").innerHTML = '<div class="detail-metrics"><div class="detail-metric"><span>Estimated profit</span><strong>—</strong></div><div class="detail-metric"><span>Water use</span><strong>—</strong></div></div>';
-      $("allocationBars").innerHTML = '<div class="empty">Your selected portfolio allocation will appear here.</div>';
+      showMessage("frontSubtitle", "Run an optimization to explore the returned strategies.");
+      showMessage("frontRunLabel", "NO ACTIVE RUN");
+      $("strategyChoices").innerHTML = `<div class="empty">${t("Strategies appear after a run.")}</div>`;
+      $("strategyDetail").innerHTML = `<div class="detail-metrics"><div class="detail-metric"><span>${t("Estimated profit")}</span><strong>—</strong></div><div class="detail-metric"><span>${t("Water use")}</span><strong>—</strong></div></div>`;
+      $("allocationBars").innerHTML = `<div class="empty">${t("Your selected portfolio allocation will appear here.")}</div>`;
       $("allocationCharts").hidden = true;
       destroyChart("allocationBarChart");
       destroyChart("allocationPieChart");
-      $("landUseSummary").textContent = "No allocation selected";
+      showMessage("landUseSummary", "No allocation selected");
       drawPareto(null, "paretoChart", "chartEmpty");
       return;
     }
     const farm = activeRun.farm || {};
-    $("frontSubtitle").textContent = noPlantingReason(activeRun) || `${farm.name || "Farm"} · Three returned feasible strategies · estimates only`;
-    $("frontRunLabel").textContent = new Date(activeRun.createdAt).toLocaleDateString();
+    live($("frontSubtitle"), () => noPlantingReason(activeRun) || t("{farm} · Three returned feasible strategies · estimates only", { farm: farm.name || t("Farm") }));
+    live($("frontRunLabel"), () => new Date(activeRun.createdAt).toLocaleDateString(I18N.locale));
     renderStrategyChoices("strategyChoices", result);
     const selected = selectedPortfolio(result);
     renderStrategyDetail("strategyDetail", selected, activeRun.payload);
@@ -1148,7 +1181,7 @@
     const balanced = strategies && (strategies.balanced || strategies.conservative);
     $("runCount").textContent = nfmt(state.total);
     $("latestProfit").textContent = balanced ? money(balanced.profit) : "—";
-    $("latestRunCaption").textContent = activeRun ? `${(activeRun.farm || {}).name || "Farm"} · latest saved run` : "Run an optimization to get started";
+    live($("latestRunCaption"), () => activeRun ? t("{farm} · latest saved run", { farm: (activeRun.farm || {}).name || t("Farm") }) : t("Run an optimization to get started"));
     renderDashboardResult();
     renderRunList("recentRuns", state.runs.slice(0, 4));
     if ($("view-history").classList.contains("active")) {
@@ -1166,8 +1199,8 @@
   }
   function renderRunList(containerId, runs) {
     const container = $(containerId);
-    if (!runs.length) { container.innerHTML = '<div class="empty"><strong>No saved runs yet</strong>Configure your farm and run the optimizer to create your first plan.</div>'; return; }
-    container.innerHTML = runs.map(run => `<div class="run-row"><div><div class="run-name">${escapeHtml(run.farm_name)}</div><div class="run-sub">${new Date(run.created_at).toLocaleString()} · ${escapeHtml(run.season)}${run.parent_run_id ? ` · ${escapeHtml(run.label || "scenario")}` : ""}</div></div><div class="run-metric">${money(run.best_profit_inr)}<div class="run-sub">best plan profit</div></div><div class="run-metric run-water">${nfmt(run.water_m3)} m³<div class="run-sub">water limit</div></div><div class="run-metric run-area">${nfmt(run.area_ha, 2)} ha<div class="run-sub">farm area</div></div><button class="button secondary small" type="button" data-open-run="${escapeHtml(run.run_id)}">Open run</button></div>`).join("");
+    if (!runs.length) { container.innerHTML = `<div class="empty"><strong>${t("No saved runs yet")}</strong>${t("Configure your farm and run the optimizer to create your first plan.")}</div>`; return; }
+    container.innerHTML = runs.map(run => `<div class="run-row"><div><div class="run-name">${escapeHtml(run.farm_name)}</div><div class="run-sub">${new Date(run.created_at).toLocaleString(I18N.locale)} · ${escapeHtml(t(run.season))}${run.parent_run_id ? ` · ${escapeHtml(run.label || t("scenario"))}` : ""}</div></div><div class="run-metric">${money(run.best_profit_inr)}<div class="run-sub">${t("best plan profit")}</div></div><div class="run-metric run-water">${nfmt(run.water_m3)} ${t("m³")}<div class="run-sub">${t("water limit")}</div></div><div class="run-metric run-area">${nfmt(run.area_ha, 2)} ${t("ha")}<div class="run-sub">${t("farm area")}</div></div><button class="button secondary small" type="button" data-open-run="${escapeHtml(run.run_id)}">${t("Open run")}</button></div>`).join("");
     container.querySelectorAll("[data-open-run]").forEach(button => button.addEventListener("click", () => openRun(button.dataset.openRun)));
   }
   async function openRun(id) {
@@ -1187,61 +1220,61 @@
       setView("results");
       renderDashboard();
     } catch (error) {
-      if (!error.stale && request === openRequest) window.alert(`Could not open this run. ${error.message}`);
+      if (!error.stale && request === openRequest) window.alert(t("Could not open this run. {reason}", { reason: reasonOf(error) }));
     }
   }
   function renderResultView() {
     const result = activeResult();
     const strategies = result && portfoliosOf(result) || {};
     const reason = result ? noPlantingReason(activeRun) : "";
-    $("resultNotice").textContent = reason;
+    live($("resultNotice"), () => result ? noPlantingReason(activeRun) : "");
     $("resultNotice").hidden = !reason;
     if (!result) {
-      $("resultIntro").textContent = "No active optimization run. Submit farm conditions to see results.";
-      $("resultStrategyChoices").innerHTML = '<div class="empty">Run an optimization from Farm setup.</div>';
+      showMessage("resultIntro", "No active optimization run. Submit farm conditions to see results.");
+      $("resultStrategyChoices").innerHTML = `<div class="empty">${t("Run an optimization from Farm setup.")}</div>`;
       drawPareto(null, "resultsChart", "resultsChartEmpty");
       renderStrategyAllocationCharts(null);
       return;
     }
-    $("resultIntro").textContent = `${activeRun.farm.name} · ${new Date(activeRun.createdAt).toLocaleString()} · ${activeRun.season} season${activeRun.farm.district ? ` · ${activeRun.farm.district}` : ""} · ${activeRun.yieldSource === "auto" ? "local median yields where known" : "model-predicted yields"}`;
+    live($("resultIntro"), () => `${activeRun.farm.name || t("Farm")} · ${new Date(activeRun.createdAt).toLocaleString(I18N.locale)} · ${t("{season} season", { season: t(activeRun.season) })}${activeRun.farm.district ? ` · ${activeRun.farm.district}` : ""} · ${t(activeRun.yieldSource === "auto" ? "local median yields where known" : "model-predicted yields")}`);
     renderStrategyChoices("resultStrategyChoices", result);
     renderStrategyDetail("resultStrategyDetail", selectedPortfolio(result), activeRun.payload);
     renderStrategyAllocationCharts(result);
     drawPareto(result, "resultsChart", "resultsChartEmpty");
     const rows = [
       ["Expected profit", "profit", money], ["Expected revenue", "revenue", money], ["Cultivation cost", "cultivation_cost", money],
-      ["Expected production", "expected_production_tonnes", value => `${nfmt(value, 2)} t`], ["Water consumption", "water", value => `${nfmt(value)} m³`]
+      ["Expected production", "expected_production_tonnes", value => `${nfmt(value, 2)} ${t("t")}`], ["Water consumption", "water", value => `${nfmt(value)} ${t("m³")}`]
     ];
     const utilizationRows = [
       ["Land allocated", "farm_area", item => (item.allocations || []).reduce((sum, allocation) => sum + Number(allocation.hectares || 0), 0), "ha"],
       ["Water limit used", "water_limit", item => Number(item.water), "m³"],
       ["Budget used", "budget", item => Number(item.cultivation_cost), "₹"]
     ];
-    $("comparisonTable").innerHTML = rows.map(([label, key, format]) => `<tr><td>${label}</td>${["conservative", "balanced", "aggressive"].map(strategy => `<td>${strategies[strategy] ? format(strategies[strategy][key]) : "—"}</td>`).join("")}</tr>`).join("") +
-      utilizationRows.map(([label, inputKey, getUsed, unit]) => `<tr><td>${label}</td>${["conservative", "balanced", "aggressive"].map(strategy => {
+    $("comparisonTable").innerHTML = rows.map(([label, key, format]) => `<tr><td>${t(label)}</td>${["conservative", "balanced", "aggressive"].map(strategy => `<td>${strategies[strategy] ? format(strategies[strategy][key]) : "—"}</td>`).join("")}</tr>`).join("") +
+      utilizationRows.map(([label, inputKey, getUsed, unit]) => `<tr><td>${t(label)}</td>${["conservative", "balanced", "aggressive"].map(strategy => {
         const item = strategies[strategy];
         const used = item && getUsed(item);
         const ratio = item && percentOf(used, activeRun.payload[inputKey]);
-        return `<td>${item ? `${nfmt(used, 2)} ${unit} · ${ratio === null ? "limit unavailable" : `${nfmt(ratio, 1)}%`}` : "—"}</td>`;
+        return `<td>${item ? `${nfmt(used, 2)} ${t(unit)} · ${ratio === null ? t("limit unavailable") : `${nfmt(ratio, 1)}%`}` : "—"}</td>`;
       }).join("")}</tr>`).join("");
     const details = selectedPortfolio(result);
-    $("detailTableSubtitle").textContent = `${(strategyMeta[selectedStrategy] || {}).label} · per-crop estimates`;
-    $("cropTable").innerHTML = details && details.allocations && details.allocations.length ? details.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocation details returned.</td></tr>';
+    $("detailTableSubtitle").textContent = t("{strategy} · per-crop estimates", { strategy: t((strategyMeta[selectedStrategy] || {}).label || "") });
+    $("cropTable").innerHTML = details && details.allocations && details.allocations.length ? details.allocations.map(row => `<tr><td>${escapeHtml(cropName(row.crop))}</td><td>${nfmt(row.hectares, 2)} ${t("ha")}</td><td>${nfmt(row.yield_kg_per_ha)} ${t("kg/ha")}</td><td>${nfmt(row.expected_production_tonnes, 2)} ${t("t")}</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} ${t("m³")}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">${t("No allocation details returned.")}</td></tr>`;
     renderCandidateNotes(result);
   }
   function renderCandidateNotes(result) {
-    const notes = (result.warnings || []).map(item => item.message);
-    if (activeRun.status === "no_profitable_crops") notes.unshift("Planting is not advised at these values.");
-    if (activeRun.status === "no_feasible_planting") notes.unshift(`Nothing can be planted: ${Number(activeRun.payload.water_limit) === 0 ? "the water limit" : "the budget"} is zero.`);
-    const limits = (result.limitations || []).map(escapeHtml).join("<br>");
+    const notes = (result.warnings || []).map(item => I18N.server(item.message));
+    if (activeRun.status === "no_profitable_crops") notes.unshift(t("Planting is not advised at these values."));
+    if (activeRun.status === "no_feasible_planting") notes.unshift(t(Number(activeRun.payload.water_limit) === 0 ? "Nothing can be planted: the water limit is zero." : "Nothing can be planted: the budget is zero."));
+    const limits = (result.limitations || []).map(text => escapeHtml(I18N.server(text))).join("<br>");
     $("resultWarnings").innerHTML = (notes.length ? `<div class="callout warning">${notes.map(escapeHtml).join("<br>")}</div>` : "") + (limits ? `<div class="callout" style="margin:8px 0">${limits}</div>` : "");
     const basis = { district_median: "District median", state_median: "State median", model: "Model" };
     $("candidateList").innerHTML = (result.crops || []).map(crop => {
       const reference = crop.historical_reference;
       const error = crop.historical_test_mae_kg_per_ha;
-      const history = reference ? `${reference.area} ${reference.period}: ${nfmt(reference.yield_kg_per_ha)} kg/ha (${reference.level})` : "No local yield history";
-      return `<div class="candidate-row"><div class="crop-name">${escapeHtml(crop.display_name)}<small>${escapeHtml(crop.reason || "Considered")}</small></div><div class="candidate-copy">${escapeHtml(history)}<br>Model: ${nfmt(crop.predicted_yield_kg_per_ha)} kg/ha${error === null || error === undefined ? "" : `, test error ${nfmt(error)} kg/ha`}${crop.is_aggregate_category ? " · shared category estimate" : ""}</div><div class="crop-area">${nfmt(crop.planning_yield_kg_per_ha)}<small>kg/ha used</small></div><div class="crop-profit candidate-indicator">${escapeHtml(basis[crop.yield_source] || "—")}<small>yield basis</small></div></div>`;
-    }).join("") || '<div class="empty">No candidate crop list was returned.</div>';
+      const history = reference ? `${reference.area} ${reference.period}: ${nfmt(reference.yield_kg_per_ha)} ${t("kg/ha")} (${t(reference.level)})` : t("No local yield history");
+      return `<div class="candidate-row"><div class="crop-name">${escapeHtml(t(crop.display_name))}<small>${escapeHtml(crop.reason ? I18N.server(crop.reason) : t("Considered"))}</small></div><div class="candidate-copy">${escapeHtml(history)}<br>${t("Model: {yield} kg/ha", { yield: nfmt(crop.predicted_yield_kg_per_ha) })}${error === null || error === undefined ? "" : `, ${t("test error {error} kg/ha", { error: nfmt(error) })}`}${crop.is_aggregate_category ? ` · ${t("shared category estimate")}` : ""}</div><div class="crop-area">${nfmt(crop.planning_yield_kg_per_ha)}<small>${t("kg/ha used")}</small></div><div class="crop-profit candidate-indicator">${escapeHtml(t(basis[crop.yield_source] || "—"))}<small>${t("yield basis")}</small></div></div>`;
+    }).join("") || `<div class="empty">${t("No candidate crop list was returned.")}</div>`;
   }
   function clearScenario() {
     scenarioRequest += 1; // any response still in flight is now out of date
@@ -1260,9 +1293,9 @@
     $("scenarioBudget").value = activeRun.payload.budget;
     const unused = activeRun.result.warnings.some(item => item.code === "conditions_not_used");
     for (const id of ["scenarioRain", "scenarioTemp", "scenarioHumidity"]) $(id).disabled = unused;
-    $("scenarioCallout").textContent = unused
+    showMessage("scenarioCallout", unused
       ? "This run uses local median yields, so weather would not change it. Change water or budget here, or run a new optimization with the prediction model as the yield basis."
-      : "You can change water, budget and yearly climate. The season, location and yield basis stay as in the baseline run.";
+      : "You can change water, budget and yearly climate. The season, location and yield basis stay as in the baseline run.");
     $("runScenarioButton").disabled = false;
     scenarioInputsRunId = activeRun.id;
     showMessage("scenarioStatus", "Baseline ready. Change at least one value.");
@@ -1271,21 +1304,21 @@
     if (!scenarioResult) return;
     const key = $("scenarioStrategySelect").value;
     const item = portfoliosOf(scenarioResult.scenario)[key];
-    $("scenarioCropSubtitle").textContent = `${strategyMeta[key].label} · scenario allocation`;
-    $("scenarioCropTable").innerHTML = item && item.allocations && item.allocations.length ? item.allocations.map(row => `<tr><td>${escapeHtml(row.crop)}</td><td>${nfmt(row.hectares, 2)} ha</td><td>${nfmt(row.yield_kg_per_ha)} kg/ha</td><td>${nfmt(row.expected_production_tonnes, 2)} t</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} m³</td></tr>`).join("") : '<tr><td colspan="8" class="empty">No allocations returned.</td></tr>';
+    $("scenarioCropSubtitle").textContent = t("{strategy} · scenario allocation", { strategy: t(strategyMeta[key].label) });
+    $("scenarioCropTable").innerHTML = item && item.allocations && item.allocations.length ? item.allocations.map(row => `<tr><td>${escapeHtml(cropName(row.crop))}</td><td>${nfmt(row.hectares, 2)} ${t("ha")}</td><td>${nfmt(row.yield_kg_per_ha)} ${t("kg/ha")}</td><td>${nfmt(row.expected_production_tonnes, 2)} ${t("t")}</td><td>${money(row.estimated_revenue)}</td><td>${money(row.cultivation_cost)}</td><td>${money(row.estimated_profit)}</td><td>${nfmt(row.water_consumption_m3)} ${t("m³")}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">${t("No allocations returned.")}</td></tr>`;
   }
   function drawScenarioMetricChart(id, baseline, scenario, metric, unit) {
     if (typeof Chart === "undefined") return;
     const keys = ["conservative", "balanced", "aggressive"].filter(key => baseline[key] && scenario[key]);
     if (!keys.length) { destroyChart(id); return; }
-    const format = value => unit === "₹" ? money(value) : `${nfmt(value, 2)} ${unit}`;
+    const format = value => unit === "₹" ? money(value) : `${nfmt(value, 2)} ${t(unit)}`;
     createChart(id, {
       type: "bar",
       data: {
-        labels: keys.map(key => strategyMeta[key].label),
+        labels: keys.map(key => t(strategyMeta[key].label)),
         datasets: [
-          { label: "Baseline", data: keys.map(key => Number(baseline[key][metric])), backgroundColor: "#a9b5a7", borderRadius: 3, maxBarThickness: 30 },
-          { label: "Changed scenario", data: keys.map(key => Number(scenario[key][metric])), backgroundColor: "#39734c", borderRadius: 3, maxBarThickness: 30 }
+          { label: t("Baseline"), data: keys.map(key => Number(baseline[key][metric])), backgroundColor: "#a9b5a7", borderRadius: 3, maxBarThickness: 30 },
+          { label: t("Changed scenario"), data: keys.map(key => Number(scenario[key][metric])), backgroundColor: "#39734c", borderRadius: 3, maxBarThickness: 30 }
         ]
       },
       options: {
@@ -1305,7 +1338,7 @@
     scenarioResult = data;
     $("scenarioOutput").hidden = false;
     const notice = data.scenario.status === "completed" ? "Model-based estimates." : data.scenario.status === "no_profitable_crops" ? "Planting is not advised under the changed values." : "Nothing can be planted under the changed values.";
-    $("scenarioSubtitle").textContent = notice;
+    $("scenarioSubtitle").textContent = t(notice);
     const baseline = portfoliosOf(data.baseline);
     const changed = portfoliosOf(data.scenario);
     drawScenarioMetricChart("scenarioProfitChart", baseline, changed, "profit", "₹");
@@ -1315,13 +1348,14 @@
     const selected = changed[selectedStrategy] || changed.balanced || changed.conservative;
     const original = baseline[selectedStrategy] || baseline.balanced || baseline.conservative;
     const delta = Number(selected.profit) - Number(original.profit);
-    $("scenarioComparison").innerHTML = `<article class="scenario-result"><h3>Baseline · ${escapeHtml((activeRun.farm || {}).name || "Farm")}</h3><div class="scenario-delta"><div><span>Strategy</span><strong>${strategyMeta[selectedStrategy].label}</strong></div><div><span>Profit</span><strong>${money(original.profit)}</strong></div><div><span>Water</span><strong>${nfmt(original.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(original.expected_production_tonnes, 2)} t</strong></div></div></article><article class="scenario-result"><h3>Changed assumptions</h3><div class="scenario-delta"><div><span>Estimated profit</span><strong>${money(selected.profit)}</strong></div><div><span>Profit change</span><strong>${signedMoney(delta)}</strong></div><div><span>Water</span><strong>${nfmt(selected.water)} m³</strong></div><div><span>Production</span><strong>${nfmt(selected.expected_production_tonnes, 2)} t</strong></div></div></article>`;
+    const cell = (label, value) => `<div><span>${t(label)}</span><strong>${value}</strong></div>`;
+    $("scenarioComparison").innerHTML = `<article class="scenario-result"><h3>${escapeHtml(t("Baseline · {farm}", { farm: (activeRun.farm || {}).name || t("Farm") }))}</h3><div class="scenario-delta">${cell("Strategy", t(strategyMeta[selectedStrategy].label))}${cell("Profit", money(original.profit))}${cell("Water", `${nfmt(original.water)} ${t("m³")}`)}${cell("Production", `${nfmt(original.expected_production_tonnes, 2)} ${t("t")}`)}</div></article><article class="scenario-result"><h3>${t("Changed assumptions")}</h3><div class="scenario-delta">${cell("Estimated profit", money(selected.profit))}${cell("Profit change", signedMoney(delta))}${cell("Water", `${nfmt(selected.water)} ${t("m³")}`)}${cell("Production", `${nfmt(selected.expected_production_tonnes, 2)} ${t("t")}`)}</div></article>`;
     $("scenarioTable").innerHTML = ["conservative", "balanced", "aggressive"].map(key => {
       if (!changed[key] || !baseline[key]) return "";
       const diff = Number(changed[key].profit) - Number(baseline[key].profit);
-      return `<tr><td>${strategyMeta[key].label}</td><td>${money(changed[key].profit)}</td><td>${signedMoney(diff)}</td><td>${nfmt(changed[key].water)} m³</td><td>${nfmt(changed[key].expected_production_tonnes, 2)} t</td><td>${money(changed[key].revenue)}</td></tr>`;
+      return `<tr><td>${t(strategyMeta[key].label)}</td><td>${money(changed[key].profit)}</td><td>${signedMoney(diff)}</td><td>${nfmt(changed[key].water)} ${t("m³")}</td><td>${nfmt(changed[key].expected_production_tonnes, 2)} ${t("t")}</td><td>${money(changed[key].revenue)}</td></tr>`;
     }).join("");
-    $("scenarioStrategySelect").innerHTML = Object.keys(changed).map(key => `<option value="${key}">${strategyMeta[key].label}</option>`).join("");
+    $("scenarioStrategySelect").innerHTML = Object.keys(changed).map(key => `<option value="${key}">${t(strategyMeta[key].label)}</option>`).join("");
     $("scenarioStrategySelect").value = selectedStrategy;
     renderScenarioCropTable();
   }
@@ -1362,7 +1396,7 @@
       setView("results");
     } catch (error) {
       if (error.stale) return;
-      $("formError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      showError("formError", () => reasonOf(error));
       showMessage("formMessage", "Optimization could not be completed.");
     } finally {
       if (mine === account) {
@@ -1383,9 +1417,9 @@
     const body = {};
     for (const [id, key, group, name, label, low, high] of fields) {
       if ($(id).disabled) continue;
-      if ($(id).value.trim() === "") { showMessage("scenarioStatus", `${label} is empty. Enter a value or reset.`); return; }
+      if ($(id).value.trim() === "") { showMessage("scenarioStatus", "{label} is empty. Enter a value or reset.", () => ({ label: t(label) })); return; }
       const value = Number($(id).value);
-      if (!Number.isFinite(value) || value < low || value > high) { showMessage("scenarioStatus", `${label} must be between ${low} and ${high}.`); return; }
+      if (!Number.isFinite(value) || value < low || value > high) { showMessage("scenarioStatus", "{label} must be between {low} and {high}.", () => ({ label: t(label), low, high })); return; }
       if (value !== Number(activeRun.payload[key])) (body[group] = body[group] || {})[name] = value;
     }
     if (!Object.keys(body).length) { showMessage("scenarioStatus", "Change at least one scenario value first."); return; }
@@ -1406,7 +1440,7 @@
       showMessage("scenarioStatus", "Comparison ready. The scenario is saved in your run history.");
     } catch (error) {
       if (error.stale || outdated()) return;
-      $("scenarioError").innerHTML = `<div class="error-message">${escapeHtml(error.message)}</div>`;
+      showError("scenarioError", () => reasonOf(error));
       showMessage("scenarioStatus", "Scenario comparison failed.");
     } finally {
       if (request === scenarioRequest) {
@@ -1435,7 +1469,8 @@
     loadFarmForm();
     updateFarmHeader();
     $("formError").innerHTML = "";
-    showMessage("formMessage", farm ? `Loaded ${farm.name}.` : "Add a farm name to create a new profile.");
+    if (farm) showMessage("formMessage", "Loaded {farm}.", { farm: farm.name });
+    else showMessage("formMessage", "Add a farm name to create a new profile.");
     setView("configure");
   });
   $("newFarmButton").addEventListener("click", () => {
@@ -1454,8 +1489,55 @@
       showMessage("scenarioStatus", "Inputs changed. Compare again to refresh the results.");
     }
   }));
-  $("todayLabel").textContent = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date());
+  function showToday() {
+    $("todayLabel").textContent = new Intl.DateTimeFormat(I18N.locale, { month: "long", year: "numeric" }).format(new Date());
+  }
+  // Redraws from what is already in memory: no request is sent and no input is reset.
+  function renderLanguage() {
+    document.documentElement.lang = I18N.language;
+    document.title = t("CropMosaic — Portfolio intelligence");
+    I18N.apply();
+    showToday();
+    updateFarmHeader();
+    const picked = [$("compareRunA").value, $("compareRunB").value];
+    const compared = Boolean($("runComparison").querySelector("table"));
+    renderDashboard();
+    renderRunList("historyRuns", state.runs);
+    renderResultView();
+    if ($("view-history").classList.contains("active")) {
+      [$("compareRunA").value, $("compareRunB").value] = picked;
+      if (compared) compareSavedRuns();
+    }
+    if (scenarioResult) {
+      const key = $("scenarioStrategySelect").value;
+      renderScenario(scenarioResult);
+      $("scenarioStrategySelect").value = key;
+      renderScenarioCropTable();
+    }
+    for (const [element, render] of liveText) {
+      if (element.isConnected) element.textContent = render();
+      else liveText.delete(element);
+    }
+  }
+  $("languageSelect").innerHTML = I18N.languages.map(item => `<option value="${item.code}" lang="${item.code}">${item.name}</option>`).join("");
+  async function chooseLanguage(code) {
+    $("languageSelect").value = code;
+    try {
+      await I18N.setLanguage(code);
+    } catch (error) {
+      console.warn(error);
+      $("languageSelect").value = I18N.language; // keep the one that works
+    }
+    renderLanguage();
+  }
+  $("languageSelect").addEventListener("change", () => chooseLanguage($("languageSelect").value));
+  // Register the page's own wording while it holds no account data. The English
+  // placeholders are remembered first, so sign-out restores translatable markup.
+  placeholders = accountContent.map(id => [id, $(id).innerHTML]);
+  I18N.apply($("shell"));
   start();
+  // After start(), which first draws the signed-out page.
+  chooseLanguage(I18N.preferred);
 })();
 </script>
 </body>
